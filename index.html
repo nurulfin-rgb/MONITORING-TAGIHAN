@@ -50,6 +50,18 @@
 /* Warna status target harian pada kolom KETERANGAN */
 .th-table tbody td.day-end.th-ok{background:#c9ead5!important;color:#126b3a!important;font-weight:800!important}
 .th-table tbody td.day-end.th-low{background:#f7d1d1!important;color:#a51d1d!important;font-weight:800!important}
+
+/* Status TARGET/KURANG berada di dalam span pada sel harian */
+.th-table tbody tr.petugas td.day-end span.th-ok,
+.th-table tbody tr.total-row td.day-end span.th-ok{
+  color:#126b3a!important;
+  font-weight:900!important;
+}
+.th-table tbody tr.petugas td.day-end span.th-low,
+.th-table tbody tr.total-row td.day-end span.th-low{
+  color:#b42318!important;
+  font-weight:900!important;
+}
 </style></head><body><div class="app" id="app"><aside class="sidebar"><div class="brand"><b>MONITORING TAGIHAN</b><small>PENGELOLAAN TAGIHAN PLN</small></div><div id="nav"></div><div class="sidefoot">Penyimpanan lokal<br>IndexedDB · Tidak tersinkron antar-PC<br><span id="dbInfo">Memuat database...</span></div></aside><main class="main"><div class="topbar"><button class="toggle" id="toggleSide" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu">«</button><b id="currentTitle">DASHBOARD</b><div class="periodbox"><label>PERIODE AKTIF</label><input type="month" id="period"></div></div><div class="content">
 <section class="page active" id="pg-dashboard"><div class="titlebar"><div><h2>Dashboard</h2><div class="sub">Ringkasan periode yang sedang dipilih</div></div></div><div class="cards"><div class="card"><small>DATA AMBIL</small><strong id="statRows">0</strong></div><div class="card"><small>CEK ADA</small><strong id="statAda">0</strong></div><div class="card"><small>CEK TIDAK</small><strong id="statTidak">0</strong></div><div class="card"><small>SUDAH DITANDAI LUNAS</small><strong id="statLunas">0</strong></div></div><div class="panel"><b>Alur pengolahan</b><p class="sub">DATA AMBIL + DATA MASTER → DATA PROSES. CROS berdiri sendiri sebagai alat pencarian IDPEL dan memperbarui kolom CEK. Keputusan pelunasan tetap dilakukan manual melalui kolom KETERANGAN.</p><div class="notice" id="dashNote">Pilih periode, lalu unggah DATA MASTER dan DATA AMBIL.</div></div></section>
 <section class="page" id="pg-master"><div class="titlebar"><div><h2>DATA MASTER</h2><div class="sub">Data global, digunakan bersama oleh semua periode</div></div><span id="masterCount" class="muted">0 baris</span></div><div class="panel"><div class="uploadbox"><b>Upload / ganti DATA MASTER</b><p class="sub">Excel dengan kolom IDPEL, NAMA PETUGAS, RBM, U, KDDK, TARIF, DAYA. Upload ulang mengganti master global.</p><div class="row"><input class="field" type="file" id="masterFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadMaster">Upload DATA MASTER</button></div></div><div class="row"><input class="field" id="masterSearch" placeholder="Cari IDPEL / nama / petugas / RBM" style="min-width:240px;flex:1"><button class="btn danger" id="deleteMaster">Hapus total DATA MASTER</button></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>IDPEL</th><th>NAMA</th><th>PETUGAS</th><th>RBM</th><th>U</th><th>KDDK</th><th>TARIF</th><th>DAYA</th><th>AKSI</th></tr></thead><tbody id="masterRows"></tbody></table></div><div class="pagination"><span id="masterPage" class="sub"></span><button class="btn" id="masterPrev">‹</button><button class="btn" id="masterNext">›</button><span class="sub">50 baris/halaman</span></div></div></section>
