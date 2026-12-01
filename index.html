@@ -62,6 +62,12 @@
   color:#b42318!important;
   font-weight:900!important;
 }
+
+/* REKAP TH: baris ringkas, seluruh petugas terlihat dalam satu layar */
+.th-table{font-size:10px!important}
+.th-table th,.th-table td{padding:3px 5px!important;height:25px!important;line-height:1.15!important}
+.th-table .daily-target{height:22px!important;padding:1px 3px!important;width:48px!important}
+.th-wrap{max-height:none!important;overflow-y:visible!important}
 </style></head><body><div class="app" id="app"><aside class="sidebar"><div class="brand"><b>MONITORING TAGIHAN</b><small>PENGELOLAAN TAGIHAN PLN</small></div><div id="nav"></div><div class="sidefoot">Penyimpanan lokal<br>IndexedDB · Tidak tersinkron antar-PC<br><span id="dbInfo">Memuat database...</span></div></aside><main class="main"><div class="topbar"><button class="toggle" id="toggleSide" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu">«</button><b id="currentTitle">DASHBOARD</b><div class="periodbox"><label>PERIODE AKTIF</label><input type="month" id="period"></div></div><div class="content">
 <section class="page active" id="pg-dashboard"><div class="titlebar"><div><h2>Dashboard</h2><div class="sub">Ringkasan periode yang sedang dipilih</div></div></div><div class="cards"><div class="card"><small>DATA AMBIL</small><strong id="statRows">0</strong></div><div class="card"><small>CEK ADA</small><strong id="statAda">0</strong></div><div class="card"><small>CEK TIDAK</small><strong id="statTidak">0</strong></div><div class="card"><small>SUDAH DITANDAI LUNAS</small><strong id="statLunas">0</strong></div></div><div class="panel"><b>Alur pengolahan</b><p class="sub">DATA AMBIL + DATA MASTER → DATA PROSES. CROS berdiri sendiri sebagai alat pencarian IDPEL dan memperbarui kolom CEK. Keputusan pelunasan tetap dilakukan manual melalui kolom KETERANGAN.</p><div class="notice" id="dashNote">Pilih periode, lalu unggah DATA MASTER dan DATA AMBIL.</div></div></section>
 <section class="page" id="pg-master"><div class="titlebar"><div><h2>DATA MASTER</h2><div class="sub">Data global, digunakan bersama oleh semua periode</div></div><span id="masterCount" class="muted">0 baris</span></div><div class="panel"><div class="uploadbox"><b>Upload / ganti DATA MASTER</b><p class="sub">Excel dengan kolom IDPEL, NAMA PETUGAS, RBM, U, KDDK, TARIF, DAYA. Upload ulang mengganti master global.</p><div class="row"><input class="field" type="file" id="masterFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadMaster">Upload DATA MASTER</button></div></div><div class="row"><input class="field" id="masterSearch" placeholder="Cari IDPEL / nama / petugas / RBM" style="min-width:240px;flex:1"><button class="btn danger" id="deleteMaster">Hapus total DATA MASTER</button></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>IDPEL</th><th>NAMA</th><th>PETUGAS</th><th>RBM</th><th>U</th><th>KDDK</th><th>TARIF</th><th>DAYA</th><th>AKSI</th></tr></thead><tbody id="masterRows"></tbody></table></div><div class="pagination"><span id="masterPage" class="sub"></span><button class="btn" id="masterPrev">‹</button><button class="btn" id="masterNext">›</button><span class="sub">50 baris/halaman</span></div></div></section>
@@ -80,7 +86,28 @@ function openDB(){return new Promise((res,rej)=>{let q=indexedDB.open('monitorin
 const norm=s=>String(s??'').trim().toUpperCase().replace(/\s+/g,' ');function idnorm(v){if(v==null)return'';let s=String(v).trim();if(/^\d+(\.0+)?$/.test(s))s=s.replace(/\.0+$/,'');return s.replace(/\s/g,'')}
 function fmt(v){return Number(v||0).toLocaleString('id-ID')}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function keymap(row){let o={};Object.keys(row).forEach(k=>o[norm(k)]=row[k]);return o}function val(o,names){for(let n of names){let k=norm(n);if(o[k]!==undefined)return o[k]}return''}
 async function readExcel(file){if(!window.XLSX)throw Error('Library Excel belum termuat. Periksa internet lalu muat ulang.');let buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:false});let sn=wb.SheetNames[0],rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:'',raw:false});return{sheet:sn,rows}}
-function nav(){ $('nav').innerHTML=navItems.map(([id,ic,t])=>`<button class="navbtn ${id==='dashboard'?'active':''}" data-page="${id}"><span>${ic}</span><span>${t}</span></button>`).join('');document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page))}function showPage(id){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+id));$('currentTitle').textContent=navItems.find(x=>x[0]===id)?.[2]||id.toUpperCase();if(id==='master')renderMaster();if(id==='ambil')renderAmbil();if(id==='proses')renderProcess();if(id==='cros')renderCros();if(id==='rbm')renderRbm()}
+function nav(){ $('nav').innerHTML=navItems.map(([id,ic,t])=>`<button class="navbtn ${id==='dashboard'?'active':''}" data-page="${id}"><span>${ic}</span><span>${t}</span></button>`).join('');document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page))}
+function exportCurrentPage(page){
+ const p=periodData();let rows=[],name='MONITORING_TAGIHAN_'+page.toUpperCase();
+ const make=(data,sheet)=>{if(!data.length){alert('Tidak ada data untuk diekspor pada periode ini.');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),sheet||'Data');XLSX.writeFile(wb,name+'_'+state.active+'.xlsx')};
+ if(page==='master')make(state.master.map(x=>({'IDPEL':x.idpel,'NAMA':x.nama,'PETUGAS':x.petugas,'RBM':x.rbm,'KODE PETUGAS':x.kodePetugas,'KELOMPOK':x.kelompok,'TARIF':x.tarif,'DAYA':x.daya})),'DATA MASTER');
+ else if(page==='ambil')make(p.ambil.map(x=>({'IDPEL':x.idpel,'KODUK':x.koduk,'NAMA':x.nama,'ALAMAT':x.alamat,'TARIF':x.tarif,'DAYA':x.daya,'KOGOL':x.kogol,'LEMBAR':x.lb,'RPTAG':x.pal,'RPBK':x.bkAsli})),'DATA AMBIL');
+ else if(page==='proses')make(p.rows.map(r=>({'NO':r.no,'IDPEL':r.idpel,'KODUK':r.koduk,'NAMA':r.nama,'ALAMAT':r.alamat,'TARIF':r.trp,'DAYA':r.dy,'LB':r.lb,'PAL':r.pal,'BK':r.bk,'ADMIN':r.admin,'TOTAL':r.total,'CATER':r.cater,'RBM':r.rbm,'KODE PETUGAS':r.kodePetugas,'LBKB':r.lbkb,'CEK':r.cek,'KETERANGAN':r.keterangan})),'DATA PROSES');
+ else if(page==='cros')make(p.history.map(x=>({'WAKTU':x.date,'SUMBER':x.source,'JUMLAH IDPEL':x.count,'DITEMUKAN':x.found})),'RIWAYAT CROS');
+ else if(page==='rbm'||page==='th'){
+  const table=document.querySelector('#'+(page==='rbm'?'rbmPreview':'thPreview')+' table');
+  if(!table){alert('Tabel belum tersedia untuk diekspor.');return}
+  const wb=XLSX.utils.table_to_book(table,{sheet:page==='rbm'?'REKAP RBM':'REKAP TH'});XLSX.writeFile(wb,name+'_'+state.active+'.xlsx');return;
+ }
+}
+function ensureExportButton(page){
+ const titles={master:'pg-master',ambil:'pg-ambil',proses:'pg-proses',cros:'pg-cros',rbm:'pg-rbm',th:'pg-th'};
+ const root=document.getElementById(titles[page]);if(!root||root.querySelector('.export-page'))return;
+ const btn=document.createElement('button');btn.className='btn green export-page';btn.textContent='Ekspor Excel';btn.type='button';btn.onclick=()=>exportCurrentPage(page);
+ const target=root.querySelector('.titlebar')||root;target.appendChild(btn);
+}
+
+function showPage(id){ensureExportButton(id);document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+id));$('currentTitle').textContent=navItems.find(x=>x[0]===id)?.[2]||id.toUpperCase();if(id==='master')renderMaster();if(id==='ambil')renderAmbil();if(id==='proses')renderProcess();if(id==='cros')renderCros();if(id==='rbm')renderRbm();if(id==='th')renderTh()}
 function masterObj(o){return{idpel:idnorm(val(o,['IDPEL'])),koduk:val(o,['KODUK']),nama:val(o,['NAMA']),alamat:val(o,['ALAMAT']),tarif:val(o,['TARIF']),daya:Number(val(o,['DAYA']))||0,petugas:val(o,['NAMA PETUGAS']),rbm:val(o,['RBM']),f:val(o,['F']),kelompok:String(val(o,['U'])).trim().toUpperCase(),p:val(o,['P']),kodePetugas:val(o,['KDDK']),no:val(o,['NO']),urut:val(o,['URUT'])}}
 $('uploadMaster').onclick=async()=>{let f=$('masterFile').files[0];if(!f)return alert('Pilih file DATA MASTER.');try{let {rows}=await readExcel(f),arr=rows.map(x=>masterObj(keymap(x))).filter(x=>x.idpel);if(!arr.length)throw Error('Tidak ditemukan kolom IDPEL/data.');if(!confirm(`Mengganti DATA MASTER global dengan ${fmt(arr.length)} baris? DATA periode tidak dihapus.`))return;state.master=arr;await save();$('masterFile').value='';renderMaster();refreshDashboard();alert(`DATA MASTER berhasil disimpan: ${fmt(arr.length)} IDPEL.`)}catch(e){alert('Upload DATA MASTER gagal: '+e.message)}};
 function renderMaster(){let q=norm($('masterSearch').value),a=state.master.filter(x=>!q||[x.idpel,x.nama,x.petugas,x.rbm].some(v=>norm(v).includes(q))),start=masterPage*PAGE;$('masterCount').textContent=fmt(state.master.length)+' baris';$('masterRows').innerHTML=a.slice(start,start+PAGE).map(x=>`<tr><td>${esc(x.idpel)}</td><td>${esc(x.nama)}</td><td>${esc(x.petugas)}</td><td>${esc(x.rbm)}</td><td>${esc(x.kelompok)}</td><td>${esc(x.kodePetugas)}</td><td>${esc(x.tarif)}</td><td>${fmt(x.daya)}</td><td><button class="btn" onclick="editMaster('${esc(x.idpel)}')">Edit</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">Tidak ada data.</td></tr>';$('masterPage').textContent=`${a.length?start+1:0}–${Math.min(start+PAGE,a.length)} dari ${fmt(a.length)}`;$('masterPrev').disabled=masterPage===0;$('masterNext').disabled=start+PAGE>=a.length}
@@ -96,9 +123,34 @@ function renderProcess(){let p=periodData(),pets=[...new Set(p.rows.map(r=>r.cat
 $('markPaid').onclick=()=>{selectedPaid=[...document.querySelectorAll('.rowpick:checked')].map(x=>x.value);if(!selectedPaid.length)return alert('Pilih pelanggan terlebih dahulu. Hanya baris CEK=TIDAK dan BELUM LUNAS yang dapat dipilih.');$('paidDate').value=new Date().toISOString().slice(0,10);$('paidModal').classList.add('show')};$('cancelPaid').onclick=()=>$('paidModal').classList.remove('show');$('savePaid').onclick=async()=>{let d=$('paidDate').value;if(!d)return alert('Pilih tanggal pelunasan.');let dt=new Date(d+'T12:00:00'),months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'],label=dt.getDate()+' '+months[dt.getMonth()],p=periodData();selectedPaid.forEach(id=>{let r=p.rows.find(x=>x.idpel===id);if(r&&r.cek==='TIDAK'&&r.keterangan==='BELUM LUNAS')r.keterangan=label});await save();$('paidModal').classList.remove('show');renderProcess();renderRbm();renderTh();refreshDashboard();alert(`${selectedPaid.length} pelanggan ditandai ${label}.`)};
 async function handleCros(ids,source){let p=periodData(),uniq=[...new Set(ids.map(idnorm).filter(Boolean))];if(!uniq.length)throw Error('Tidak ditemukan IDPEL valid.');let set=new Set(uniq),found=0;p.rows.forEach(r=>{r.cek=set.has(r.idpel)?'ADA':'TIDAK';if(r.cek==='ADA')found++});p.cros=uniq;p.history.unshift({date:new Date().toLocaleString('id-ID'),source,count:uniq.length,found});await save();renderCros();renderProcess();renderRbm();renderTh();refreshDashboard();return{count:uniq.length,found}}
 $('uploadCros').onclick=async()=>{let f=$('crosFile').files[0];if(!f)return alert('Pilih file CROS.');try{let {sheet,rows}=await readExcel(f);let keys=rows.length?Object.keys(rows[0]):[],idKey=keys.find(k=>norm(k)==='IDPEL'),values=rows.map(r=>idKey?r[idKey]:r[keys[0]]).filter(v=>String(v??'').trim()!=='');let out=await handleCros(values,f.name+' · '+sheet);$('crosFile').value='';$('crosResult').textContent=`CROS selesai: ${fmt(out.count)} IDPEL unik, ${fmt(out.found)} ditemukan dalam DATA PROSES. Kolom CEK diperbarui.`}catch(e){alert('CROS gagal: '+e.message)}};$('pasteCros').onclick=async()=>{try{let raw=$('crosText').value,ids=raw.split(/[\s,;|]+/);let out=await handleCros(ids,'Tempel manual');$('crosResult').textContent=`CROS selesai: ${fmt(out.count)} IDPEL unik, ${fmt(out.found)} ditemukan dalam DATA PROSES.`;$('crosText').value=''}catch(e){alert(e.message)}};$('clearCros').onclick=()=>$('crosText').value='';$('crosHistoryPrev').onclick=()=>{crosHistoryPage=Math.max(0,crosHistoryPage-1);renderCros()};$('crosHistoryNext').onclick=()=>{crosHistoryPage++;renderCros()};$('clearCrosHistory').onclick=async()=>{if(!confirm('Hapus riwayat upload CROS periode ini? Status CEK saat ini tidak berubah.'))return;periodData().history=[];await save();renderCros()};function renderCros(){let p=periodData(),start=crosHistoryPage*10,items=p.history.slice(start,start+10);$('crosHistory').innerHTML=items.map(h=>`<tr><td>${esc(h.date)}</td><td>${esc(h.source)}</td><td>${fmt(h.count)}</td><td>${fmt(h.found)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Belum ada riwayat CROS.</td></tr>';$('crosHistoryPage').textContent=`${p.history.length?start+1:0}–${Math.min(start+10,p.history.length)} dari ${fmt(p.history.length)} riwayat`;$('crosHistoryPrev').disabled=crosHistoryPage===0;$('crosHistoryNext').disabled=start+10>=p.history.length}
-function renderRbm(){let p=periodData(),groups=new Map();p.rows.filter(r=>r.keterangan==='BELUM LUNAS').forEach(r=>{let non=Number(r.dy)>=33000,key=non?'NON BILLER':(r.kodePetugas||'TANPA KODE')+'|'+(r.cater||'PETUGAS');if(!groups.has(key))groups.set(key,{kode:non?'':r.kodePetugas,nama:non?'NON BILLER':r.cater,counts:{A:0,B:0,C:0,D:0,E:0,F:0,G:0},total:0});let g=groups.get(key);if(non)g.total++;else{let u=String(r.lbkb||'').toUpperCase();if(g.counts[u]!==undefined)g.counts[u]++;g.total++}});let arr=[...groups.values()].sort((a,b)=>{if(a.nama==='NON BILLER')return 1;if(b.nama==='NON BILLER')return -1;return String(a.kode).localeCompare(String(b.kode),'id',{numeric:true})});let totals={A:0,B:0,C:0,D:0,E:0,F:0,G:0,total:0};arr.forEach(g=>{Object.keys(totals).filter(k=>k!=='total').forEach(k=>totals[k]+=g.counts[k]);totals.total+=g.total});$('rbmPreview').innerHTML=arr.length?`<div class="rbm-full"><div class="tablewrap"><table><thead><tr><th style="width:14%">KODE PETUGAS</th><th style="width:28%">NAMA PETUGAS</th>${'ABCDEFG'.split('').map(x=>`<th>${x}</th>`).join('')}<th>JML</th></tr></thead><tbody>${arr.map(g=>`<tr><td>${esc(g.kode)}</td><td>${esc(g.nama)}</td>${'ABCDEFG'.split('').map(x=>`<td>${fmt(g.counts[x])}</td>`).join('')}<td><b>${fmt(g.total)}</b></td></tr>`).join('')}<tr class="total-row"><td colspan="2">TOTAL</td>${'ABCDEFG'.split('').map(x=>`<td>${fmt(totals[x])}</td>`).join('')}<td>${fmt(totals.total)}</td></tr></tbody></table></div></div>`:'Belum ada DATA PROSES.'}
 
+function canonicalPetugas(){
+ const counts=new Map();
+ state.master.forEach(m=>{
+  const code=String(m.kodePetugas||'').trim(),name=String(m.petugas||'').trim();
+  if(!code||!name)return;
+  const k=code+'|'+name;counts.set(k,(counts.get(k)||0)+1);
+ });
+ const best=new Map();
+ counts.forEach((n,k)=>{const [code,name]=k.split('|'),old=best.get(code);if(!old||n>old.n)best.set(code,{name,n})});
+ return best;
+}
 
+function renderRbm(){
+ const p=periodData(),groups=new Map(),canonical=canonicalPetugas();
+ p.rows.filter(r=>r.keterangan==='BELUM LUNAS').forEach(r=>{
+  const code=String(r.kodePetugas||'').trim(),assigned=!!(code||String(r.cater||'').trim());
+  const key=assigned?(code||('NOKODE|'+r.cater)):'NON BILLER';
+  if(!groups.has(key))groups.set(key,{kode:assigned?code:'',nama:assigned?(canonical.get(code)?.name||r.cater||'PETUGAS'):'NON BILLER',counts:{A:0,B:0,C:0,D:0,E:0,F:0,G:0},total:0});
+  const g=groups.get(key);
+  if(assigned){const u=String(r.lbkb||'').toUpperCase();if(g.counts[u]!==undefined)g.counts[u]++}
+  g.total++;
+ });
+ const arr=[...groups.values()].sort((a,b)=>{if(a.nama==='NON BILLER')return 1;if(b.nama==='NON BILLER')return -1;return String(a.kode).localeCompare(String(b.kode),'id',{numeric:true})});
+ const totals={A:0,B:0,C:0,D:0,E:0,F:0,G:0,total:0};
+ arr.forEach(g=>{Object.keys(totals).filter(k=>k!=='total').forEach(k=>totals[k]+=g.counts[k]);totals.total+=g.total});
+ $('rbmPreview').innerHTML=arr.length?`<div class="rbm-full"><div class="tablewrap"><table><thead><tr><th style="width:14%">KODE PETUGAS</th><th style="width:28%">NAMA PETUGAS</th>${'ABCDEFG'.split('').map(x=>`<th>${x}</th>`).join('')}<th>JML</th></tr></thead><tbody>${arr.map(g=>`<tr><td>${esc(g.kode)}</td><td>${esc(g.nama)}</td>${'ABCDEFG'.split('').map(x=>`<td>${fmt(g.counts[x])}</td>`).join('')}<td><b>${fmt(g.total)}</b></td></tr>`).join('')}<tr class="total-row"><td colspan="2">TOTAL</td>${'ABCDEFG'.split('').map(x=>`<td>${fmt(totals[x])}</td>`).join('')}<td>${fmt(totals.total)}</td></tr></tbody></table></div></div>`:'Belum ada DATA PROSES.';
+}
 
 function renderTh(){
  const p=periodData(),box=$('thPreview');
@@ -106,43 +158,45 @@ function renderTh(){
  const [yy,mm]=state.active.split('-').map(Number),months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'];
  const last=new Date(yy,mm,0).getDate(),days=Array.from({length:Math.max(0,last-20)},(_,i)=>i+21);
  p.dailyTargets=p.dailyTargets||{};p.hiddenThDays=p.hiddenThDays||[];
- const hidden=new Set(p.hiddenThDays.map(Number)),visibleDays=days.filter(d=>!hidden.has(d));
- const paidInfo=r=>{let m=String(r.keterangan||'').trim().toUpperCase().match(/^(\d{1,2})\s+([A-Z]+)/);if(!m)return null;let d=Number(m[1]),mon=m[2];return months.indexOf(mon)===mm-1&&d>=21&&d<=last?d:null};
+ const hidden=new Set(p.hiddenThDays.map(Number)),visibleDays=days.filter(d=>!hidden.has(d)),canonical=canonicalPetugas();
+ const paidInfo=r=>{const m=String(r.keterangan||'').trim().toUpperCase().match(/^(\d{1,2})\s+([A-Z]+)/);if(!m)return null;const d=Number(m[1]);return months.indexOf(m[2])===mm-1&&d>=21&&d<=last?d:null};
  const groups=new Map(),nonBillerRows=[];
  p.rows.forEach(r=>{
-  if(Number(r.dy)>=33000){nonBillerRows.push(r);return}
-  let key=(r.kodePetugas||'TANPA KODE')+'|'+(r.cater||'PETUGAS');
-  if(!groups.has(key))groups.set(key,{kode:r.kodePetugas||'',nama:r.cater||'PETUGAS',rows:[]});
-  groups.get(key).rows.push(r)
+  const code=String(r.kodePetugas||'').trim(),assigned=!!(code||String(r.cater||'').trim());
+  if(!assigned){nonBillerRows.push(r);return}
+  const key=code||('NOKODE|'+String(r.cater||'PETUGAS').trim());
+  const name=canonical.get(code)?.name||r.cater||'PETUGAS';
+  if(!groups.has(key))groups.set(key,{kode:code,nama:name,rows:[]});
+  groups.get(key).rows.push(r);
  });
  const arr=[...groups.values()].sort((a,b)=>String(a.kode).localeCompare(String(b.kode),'id',{numeric:true})||a.nama.localeCompare(b.nama,'id'));
  if(nonBillerRows.length)arr.push({kode:'',nama:'NON BILLER',rows:nonBillerRows,isNonBiller:true});
- let totals={target:0,targetRp:0,paid:0,paidRp:0,remaining:0,day:{}};days.forEach(d=>totals.day[d]={target:0,paid:0,rupiah:0});
+ const totals={target:0,targetRp:0,paid:0,paidRp:0,remaining:0,day:{}};
+ days.forEach(d=>totals.day[d]={target:0,paid:0,rupiah:0});
  const rows=arr.map(g=>{
-  const key=g.kode+'|'+g.nama,baseTarget=g.rows.length;
-  const target=baseTarget,targetRp=g.rows.reduce((n,r)=>n+(Number(r.total)||0),0);
-  let byDay={};days.forEach(d=>byDay[d]={paid:0,rupiah:0});
-  g.rows.forEach(r=>{let d=paidInfo(r);if(d){byDay[d].paid++;byDay[d].rupiah+=Number(r.total)||0}});
-  let paid=Object.values(byDay).reduce((n,x)=>n+x.paid,0),paidRp=Object.values(byDay).reduce((n,x)=>n+x.rupiah,0),remaining=Math.max(0,target-paid);
+  const key=g.kode+'|'+g.nama,target=g.rows.length,targetRp=g.rows.reduce((n,r)=>n+(Number(r.total)||0),0);
+  const byDay={};days.forEach(d=>byDay[d]={paid:0,rupiah:0});
+  g.rows.forEach(r=>{const d=paidInfo(r);if(d){byDay[d].paid++;byDay[d].rupiah+=Number(r.total)||0}});
+  const paid=Object.values(byDay).reduce((n,x)=>n+x.paid,0),paidRp=Object.values(byDay).reduce((n,x)=>n+x.rupiah,0),remaining=Math.max(0,target-paid);
   totals.target+=target;totals.targetRp+=targetRp;totals.paid+=paid;totals.paidRp+=paidRp;totals.remaining+=remaining;
   let cumulative=0,dayCells='';
   days.forEach((d,di)=>{
    const leftDays=last-d+1,remainingBefore=Math.max(0,target-cumulative),calculated=leftDays?Math.ceil(remainingBefore/leftDays):0;
    const dailyKey=key+'|'+d,dayTarget=Number(p.dailyTargets[dailyKey]??calculated),x=byDay[d];cumulative+=x.paid;
    totals.day[d].target+=dayTarget;totals.day[d].paid+=x.paid;totals.day[d].rupiah+=x.rupiah;
-   if(!hidden.has(d)){let status=x.paid>=dayTarget?'TARGET':'KURANG',cl=di%2?'day-b':'day-a';dayCells+=`<td class="${cl} day-start"><input class="daily-target" type="number" min="0" step="1" value="${dayTarget}" data-daily-key="${esc(dailyKey)}" data-petugas="${esc(key)}" data-day="${d}"></td><td class="${cl}">${fmt(x.paid)}</td><td class="${cl}">${fmt(x.rupiah)}</td><td class="${cl} day-end ${status==='TARGET'?'th-ok':'th-low'}">${status}</td>`}
+   if(!hidden.has(d)){const status=x.paid>=dayTarget?'TARGET':'KURANG',cl=di%2?'day-b':'day-a';dayCells+=`<td class="${cl} day-start"><input class="daily-target" type="number" min="0" step="1" value="${dayTarget}" data-daily-key="${esc(dailyKey)}" data-petugas="${esc(key)}" data-day="${d}"></td><td class="${cl}">${fmt(x.paid)}</td><td class="${cl}">${fmt(x.rupiah)}</td><td class="${cl} day-end ${status==='TARGET'?'th-ok':'th-low'}"><span class="${status==='TARGET'?'th-ok':'th-low'}">${status}</span></td>`}
   });
-  let pct=target?Math.min(100,paid/target*100):0,ket=remaining===0?'NIHIL':'BELUM NIHIL';
+  const pct=target?Math.min(100,paid/target*100):0,ket=remaining===0?'NIHIL':'BELUM NIHIL';
   return `<tr class="petugas"><td class="sticky s1">${esc(g.kode)}</td><td class="sticky s2 left">${esc(g.nama)}</td><td class="sticky s3">${fmt(target)}</td><td class="sticky s4">${fmt(targetRp)}</td><td class="sticky s5">${fmt(paid)}</td><td class="sticky s6">${fmt(remaining)}</td><td class="sticky s7">${pct.toFixed(1)}%</td><td class="sticky s8 status-cell ${remaining===0?'th-ok':'th-low'}">${ket}</td>${dayCells}</tr>`;
  });
  let totalCells='';
- days.forEach((d,di)=>{if(!hidden.has(d)){let x=totals.day[d],cl=di%2?'day-b':'day-a';totalCells+=`<td class="${cl} day-start">${fmt(x.target)}</td><td class="${cl}">${fmt(x.paid)}</td><td class="${cl}">${fmt(x.rupiah)}</td><td class="${cl} day-end">${x.paid>=x.target?'<span class="th-ok">TARGET</span>':'<span class="th-low">KURANG</span>'}</td>`}});
+ days.forEach((d,di)=>{if(!hidden.has(d)){const x=totals.day[d],cl=di%2?'day-b':'day-a';totalCells+=`<td class="${cl} day-start">${fmt(x.target)}</td><td class="${cl}">${fmt(x.paid)}</td><td class="${cl}">${fmt(x.rupiah)}</td><td class="${cl} day-end">${x.paid>=x.target?'<span class="th-ok">TARGET</span>':'<span class="th-low">KURANG</span>'}</td>`}});
  const dayHeads=visibleDays.map((d,i)=>`<th class="th-day-head ${i%2?'day-b':'day-a'} day-start day-end" colspan="4">${d} ${months[mm-1]}</th>`).join('');
- const subHeads=visibleDays.map((d,i)=>{let cl=i%2?'day-b':'day-a';return `<th class="${cl} day-start">TARGET</th><th class="${cl}">REALISASI</th><th class="${cl}">RUPIAH</th><th class="${cl} day-end">KETERANGAN</th>`}).join('');
+ const subHeads=visibleDays.map((d,i)=>{const cl=i%2?'day-b':'day-a';return `<th class="${cl} day-start">TARGET</th><th class="${cl}">REALISASI</th><th class="${cl}">RUPIAH</th><th class="${cl} day-end">KETERANGAN</th>`}).join('');
  const checks=days.map(d=>`<label><input type="checkbox" data-th-day="${d}" ${hidden.has(d)?'':'checked'}> ${d} ${months[mm-1]}</label>`).join('');
- box.innerHTML=`<div class="sub" style="margin:8px 0 6px">Periode ${esc(state.active)} · ${fmt(arr.length)} petugas · tanggal pengelolaan 21–${last} ${months[mm-1]}. TARGET TOTAL dan RUPIAH TOTAL berasal dari DATA PROSES; TARGET harian dapat disesuaikan.</div><div class="th-controls"><b>Tampilkan tanggal:</b>${checks}<button class="btn" id="thShowAll">Tampilkan semua</button><button class="btn" id="thHideAll">Sembunyikan semua</button></div><div class="th-wrap"><table class="th-table"><thead><tr><th class="sticky s1" rowspan="2">KODE PETUGAS</th><th class="sticky s2" rowspan="2">NAMA PETUGAS</th><th class="sticky s3" rowspan="2">TARGET TOTAL</th><th class="sticky s4" rowspan="2">RUPIAH TOTAL</th><th class="sticky s5" rowspan="2">REALISASI</th><th class="sticky s6" rowspan="2">SISA</th><th class="sticky s7" rowspan="2">%</th><th class="sticky s8" rowspan="2">KETERANGAN</th>${dayHeads}</tr><tr>${subHeads}</tr></thead><tbody>${rows.join('')}<tr class="total-row"><td class="sticky s1" colspan="2">TOTAL</td><td class="sticky s3">${fmt(totals.target)}</td><td class="sticky s4">${fmt(totals.targetRp)}</td><td class="sticky s5">${fmt(totals.paid)}</td><td class="sticky s6">${fmt(totals.remaining)}</td><td class="sticky s7">${totals.target?(totals.paid/totals.target*100).toFixed(1):'0.0'}%</td><td class="sticky s8 status-cell ${totals.remaining===0?'th-ok':'th-low'}">${totals.remaining===0?'NIHIL':'BELUM NIHIL'}</td>${totalCells}</tr></tbody></table></div>`;
- box.querySelectorAll('[data-daily-key]').forEach(inp=>inp.addEventListener('change',async e=>{let k=e.target.dataset.dailyKey,v=Number(e.target.value);if(!Number.isFinite(v)||v<0){alert('Target harian harus berupa angka 0 atau lebih.');renderTh();return}p.dailyTargets[k]=Math.floor(v);await save();renderTh()}));
- box.querySelectorAll('[data-th-day]').forEach(inp=>inp.addEventListener('change',async e=>{let d=Number(e.target.dataset.thDay);if(e.target.checked)p.hiddenThDays=p.hiddenThDays.filter(x=>Number(x)!==d);else if(!p.hiddenThDays.includes(d))p.hiddenThDays.push(d);await save();renderTh()}));
+ box.innerHTML=`<div class="sub" style="margin:8px 0 6px">Periode ${esc(state.active)} · ${fmt(arr.length)} petugas termasuk NON BILLER · tanggal pengelolaan 21–${last} ${months[mm-1]}. TARGET TOTAL dan RUPIAH TOTAL berasal dari DATA PROSES; TARGET harian dapat disesuaikan.</div><div class="th-controls"><b>Tampilkan tanggal:</b>${checks}<button class="btn" id="thShowAll">Tampilkan semua</button><button class="btn" id="thHideAll">Sembunyikan semua</button></div><div class="th-wrap"><table class="th-table"><thead><tr><th class="sticky s1" rowspan="2">KODE PETUGAS</th><th class="sticky s2" rowspan="2">NAMA PETUGAS</th><th class="sticky s3" rowspan="2">TARGET TOTAL</th><th class="sticky s4" rowspan="2">RUPIAH TOTAL</th><th class="sticky s5" rowspan="2">REALISASI</th><th class="sticky s6" rowspan="2">SISA</th><th class="sticky s7" rowspan="2">%</th><th class="sticky s8" rowspan="2">KETERANGAN</th>${dayHeads}</tr><tr>${subHeads}</tr></thead><tbody>${rows.join('')}<tr class="total-row"><td class="sticky s1" colspan="2">TOTAL</td><td class="sticky s3">${fmt(totals.target)}</td><td class="sticky s4">${fmt(totals.targetRp)}</td><td class="sticky s5">${fmt(totals.paid)}</td><td class="sticky s6">${fmt(totals.remaining)}</td><td class="sticky s7">${totals.target?(totals.paid/totals.target*100).toFixed(1):'0.0'}%</td><td class="sticky s8 status-cell ${totals.remaining===0?'th-ok':'th-low'}">${totals.remaining===0?'NIHIL':'BELUM NIHIL'}</td>${totalCells}</tr></tbody></table></div>`;
+ box.querySelectorAll('[data-daily-key]').forEach(inp=>inp.addEventListener('change',async e=>{const k=e.target.dataset.dailyKey,v=Number(e.target.value);if(!Number.isFinite(v)||v<0){alert('Target harian harus berupa angka 0 atau lebih.');renderTh();return}p.dailyTargets[k]=Math.floor(v);await save();renderTh()}));
+ box.querySelectorAll('[data-th-day]').forEach(inp=>inp.addEventListener('change',async e=>{const d=Number(e.target.dataset.thDay);if(e.target.checked)p.hiddenThDays=p.hiddenThDays.filter(x=>Number(x)!==d);else if(!p.hiddenThDays.includes(d))p.hiddenThDays.push(d);await save();renderTh()}));
  $('thShowAll').onclick=async()=>{p.hiddenThDays=[];await save();renderTh()};
  $('thHideAll').onclick=async()=>{p.hiddenThDays=[...days];await save();renderTh()};
 }
