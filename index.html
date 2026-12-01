@@ -162,12 +162,25 @@ function masterObj(o){return{idpel:idnorm(val(o,['IDPEL'])),koduk:val(o,['KODUK'
 $('uploadMaster').onclick=async()=>{let f=$('masterFile').files[0];if(!f)return alert('Pilih file DATA MASTER.');try{let {rows}=await readExcel(f),arr=rows.map(x=>masterObj(keymap(x))).filter(x=>x.idpel);if(!arr.length)throw Error('Tidak ditemukan kolom IDPEL/data.');if(!confirm(`Mengganti DATA MASTER global dengan ${fmt(arr.length)} baris? DATA periode tidak dihapus.`))return;state.master=arr;await save();$('masterFile').value='';renderMaster();refreshDashboard();alert(`DATA MASTER berhasil disimpan: ${fmt(arr.length)} IDPEL.`)}catch(e){alert('Upload DATA MASTER gagal: '+e.message)}};
 
 const excelFilterState={master:{},ambil:{},proses:{}};
-function passesExcelFilters(page,row){const st=excelFilterState[page]||{};return Object.entries(st).every(([key,values])=>values===undefined||values===null||values.includes(String(row[key]??'')))}
+function headerFilterValue(page,row,key){
+ if(page==='proses' && key==='keterangan'){
+   const status=paidStatus(row);
+   return status==='SUDAH TANGGAL LUNAS'?String(row.keterangan||''):status;
+ }
+ return String(row[key]??'');
+}
+function passesExcelFilters(page,row){const st=excelFilterState[page]||{};return Object.entries(st).every(([key,values])=>values===undefined||values===null||values.includes(headerFilterValue(page,row,key)))}
 function renderExcelFilters(containerId,page,rows,fields,rerender){const host=$(containerId);if(!host)return;host.innerHTML=fields.map(([key,label])=>{const vals=[...new Set(rows.map(r=>String(r[key]??'')))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));const selected=excelFilterState[page][key];return `<details><summary>${esc(label)}${selected!==undefined?' ('+selected.length+')':''}</summary><div class="excel-filter-menu"><input type="search" placeholder="Cari pilihan..." oninput="this.parentElement.querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(this.value.toLowerCase()))"><div class="filter-actions"><button type="button" data-filter-all="${page}|${key}">Pilih semua</button><button type="button" data-filter-none="${page}|${key}">Kosongkan</button></div>${vals.map(v=>`<label><input type="checkbox" data-xfilter="${page}|${key}" value="${esc(v)}" ${selected===undefined||selected.includes(v)?'checked':''}>${esc(v||'(Kosong)')}</label>`).join('')}</div></details>`}).join('');host.querySelectorAll('[data-xfilter]').forEach(c=>c.onchange=()=>{const [pg,key]=c.dataset.xfilter.split('|'),all=[...host.querySelectorAll(`[data-xfilter="${pg}|${key}"]`)],chosen=all.filter(x=>x.checked).map(x=>x.value);excelFilterState[pg][key]=chosen.length===all.length?undefined:chosen;rerender()});host.querySelectorAll('[data-filter-all],[data-filter-none]').forEach(b=>b.onclick=()=>{const attr=b.dataset.filterAll||b.dataset.filterNone,[pg,key]=attr.split('|'),all=[...host.querySelectorAll(`[data-xfilter="${pg}|${key}"]`)];excelFilterState[pg][key]=b.dataset.filterAll?undefined:[];all.forEach(x=>x.checked=!!b.dataset.filterAll);rerender()})}
 
 const headerFilterCache=new WeakMap();
 function attachHeaderFilters(tableSelector,page,rows,keys,rerender){
  const table=document.querySelector(tableSelector); if(!table)return;
+ if(!headerFilterCache.has(table)){
+   const obj={};
+   keys.filter(Boolean).forEach(key=>obj[key]=[...new Set(rows.map(r=>headerFilterValue(page,r,key)))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})));
+   headerFilterCache.set(table,obj);
+ }
+ const cachedByKey=headerFilterCache.get(table);
  const heads=table.querySelectorAll('thead tr:first-child th');
  heads.forEach((th,i)=>{
    const key=keys[i]; if(!key || th.querySelector('.th-filter'))return;
@@ -175,25 +188,42 @@ function attachHeaderFilters(tableSelector,page,rows,keys,rerender){
    const summary=document.createElement('summary');summary.title='Filter '+th.textContent.trim();wrap.appendChild(summary);
    const menu=document.createElement('div');menu.className='excel-filter-menu';wrap.appendChild(menu);
    let built=false;
-   function build(){
-     if(built)return;built=true;
-     const cached=headerFilterCache.get(table)?.[key]||[];
+   function syncChecks(){
      const selected=excelFilterState[page][key];
-     menu.innerHTML=`<input type="search" placeholder="Cari pilihan..."><div class="filter-actions"><button type="button" data-all>Pilih semua</button><button type="button" data-none>Kosongkan</button></div>${cached.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${selected===undefined||selected.includes(v)?'checked':''}>${esc(v||'(Kosong)')}</label>`).join('')}`;
+     menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=selected===undefined||selected.includes(c.value));
+     wrap.dataset.active=selected===undefined?'0':'1';
+   }
+   function build(){
+     if(built){syncChecks();return} built=true;
+     const vals=cachedByKey[key]||[];
+     const selected=excelFilterState[page][key];
+     menu.innerHTML=`<input type="search" placeholder="Cari pilihan..."><div class="filter-actions"><button type="button" data-all>Pilih semua</button><button type="button" data-none>Kosongkan</button></div>${vals.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${selected===undefined||selected.includes(v)?'checked':''}>${esc(v||'(Kosong)')}</label>`).join('')}`;
      menu.querySelector('input[type=search]').addEventListener('input',e=>menu.querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
-     function apply(){const checks=[...menu.querySelectorAll('input[type=checkbox]')],chosen=checks.filter(c=>c.checked).map(c=>c.value);excelFilterState[page][key]=chosen.length===checks.length?undefined:chosen;wrap.dataset.active=chosen.length===checks.length?'0':'1';rerender();}
+     function apply(){
+       const checks=[...menu.querySelectorAll('input[type=checkbox]')],chosen=checks.filter(c=>c.checked).map(c=>c.value);
+       excelFilterState[page][key]=chosen.length===checks.length?undefined:chosen;
+       syncChecks();rerender();
+     }
      menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',apply));
-     menu.querySelector('[data-all]').onclick=()=>{excelFilterState[page][key]=undefined;rerender()};
-     menu.querySelector('[data-none]').onclick=()=>{excelFilterState[page][key]=[];rerender()};
+     menu.querySelector('[data-all]').onclick=()=>{
+       menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=true);
+       excelFilterState[page][key]=undefined;syncChecks();rerender();
+     };
+     menu.querySelector('[data-none]').onclick=()=>{
+       menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+       excelFilterState[page][key]=[];syncChecks();rerender();
+     };
    }
    wrap.addEventListener('toggle',()=>{if(wrap.open)build()});
    th.appendChild(wrap);
  });
- if(!headerFilterCache.has(table)){
-   const obj={};
-   keys.filter(Boolean).forEach(key=>obj[key]=[...new Set(rows.map(r=>String(r[key]??'')))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})));
-   headerFilterCache.set(table,obj);
- }
+}
+if(!window.__headerFilterOutsideHandler){
+ window.__headerFilterOutsideHandler=true;
+ document.addEventListener('pointerdown',e=>{
+   document.querySelectorAll('th .th-filter[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('th .th-filter[open]').forEach(d=>d.open=false)});
 }
 
 function renderMaster(){let q=norm($('masterSearch').value),base=state.master.filter(x=>!q||[x.idpel,x.nama,x.petugas,x.rbm].some(v=>norm(v).includes(q)));attachHeaderFilters('#pg-master table','master',base,['idpel','nama','petugas','rbm','kelompok','kodePetugas','tarif','daya',null],()=>{masterPage=0;renderMaster()});let a=base.filter(x=>passesExcelFilters('master',x)),start=masterPage*PAGE;$('masterCount').textContent=fmt(a.length)+' dari '+fmt(state.master.length)+' baris';$('masterRows').innerHTML=a.slice(start,start+PAGE).map(x=>`<tr><td>${esc(x.idpel)}</td><td>${esc(x.nama)}</td><td>${esc(x.petugas)}</td><td>${esc(x.rbm)}</td><td>${esc(x.kelompok)}</td><td>${esc(x.kodePetugas)}</td><td>${esc(x.tarif)}</td><td>${fmt(x.daya)}</td><td><button class="btn" onclick="editMaster('${esc(x.idpel)}')">Edit</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">Tidak ada data.</td></tr>';$('masterPage').textContent=`${a.length?start+1:0}–${Math.min(start+PAGE,a.length)} dari ${fmt(a.length)}`;$('masterPrev').disabled=masterPage===0;$('masterNext').disabled=start+PAGE>=a.length}
