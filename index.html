@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MONITORING TAGIHAN</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#153858;--navy2:#1d4165;--blue:#2563eb;--bg:#f2f5fa;--line:#dfe6ef;--ink:#1b2b43;--muted:#738198;--green:#16834b;--red:#c93636;--yellow:#fff4c2}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,system-ui,Segoe UI,Arial;color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:270px;background:linear-gradient(180deg,var(--navy),#19466d);color:white;padding:22px 16px;z-index:20;transition:transform .25s,width .25s;overflow:auto}.brand{padding:8px 12px 22px}.brand b{display:block;font-size:21px;letter-spacing:.4px}.brand small{color:#b8cce0;letter-spacing:1.3px;font-weight:700}.navgroup{margin:8px 0}.navbtn{display:flex;align-items:center;gap:13px;width:100%;padding:13px 14px;border:0;border-radius:11px;background:transparent;color:#e8f0f8;text-align:left;font-weight:700;margin:4px 0}.navbtn:hover,.navbtn.active{background:#ffffff26}.navbtn span:first-child{width:22px;text-align:center}.sidefoot{padding:22px 12px;color:#c3d4e5;font-size:12px}.main{margin-left:270px;transition:margin .25s;min-width:0}.topbar{height:64px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:10}.toggle{position:fixed;left:244px;top:14px;z-index:45;width:42px;height:52px;padding:0;border:2px solid #d5e4f2;background:#f7fbff;color:#153858;border-radius:0 12px 12px 0;font-size:30px;font-weight:900;line-height:1;box-shadow:0 3px 12px #10243c44;display:flex;align-items:center;justify-content:center}.toggle:hover{background:#dcecff;color:#0d2d4a}.sidebar-collapsed .toggle{left:0;width:44px;height:58px;background:#153858;color:#fff;border:2px solid #fff;border-left:0;border-radius:0 13px 13px 0;font-size:32px;box-shadow:0 4px 16px #10243c66}.sidebar-collapsed.sidebar-peek .toggle{left:246px}.sidebar-collapsed .topbar{padding-left:58px}.periodbox{margin-left:auto;display:flex;align-items:center;gap:8px}.periodbox label{color:var(--muted);font-size:12px}.periodbox input{border:1px solid var(--line);padding:8px;border-radius:8px}.content{padding:22px;max-width:1800px;margin:auto}.page{display:none}.page.active{display:block}.titlebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.titlebar h2{margin:0;font-size:21px}.sub{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 6px 22px #18385a0a}.card{padding:18px}.card small{color:var(--muted)}.card strong{display:block;font-size:27px;margin-top:7px}.panel{padding:17px;margin-bottom:15px}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.field{padding:9px 11px;border:1px solid #d7e0eb;border-radius:9px;background:#fff;color:var(--ink);min-height:38px}.btn{border:1px solid #d5deea;background:white;color:#344761;padding:9px 13px;border-radius:9px;font-weight:700}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn.green{background:var(--green);border-color:var(--green);color:white}.btn.danger{color:var(--red);border-color:#f0caca}.uploadbox{border:1px dashed #a9bbd0;background:#f9fbfe;border-radius:12px;padding:15px;margin:12px 0}.notice{background:#edf4ff;border:1px solid #d8e7ff;color:#28528b;padding:11px 13px;border-radius:10px;margin:10px 0}.warning{background:#fff8e7;border-color:#f4e3b5;color:#895d12}.tablewrap{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:10px;background:white}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-size:12px}th,td{padding:9px 10px;border-bottom:1px solid #cfd9e5;border-right:1px solid #e1e7ef;text-align:left}th{position:sticky;top:0;background:#edf2f8;z-index:2;color:#41536c;font-size:11px}td{background:white;color:#17212f}tbody tr:nth-child(even) td{background:#e7f0f8}tbody tr:nth-child(odd) td{background:#ffffff}tbody tr:hover td{background:#d9eaff}th{border-right:1px solid #d5dee9;border-bottom:2px solid #b9c8d8}.tag{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800}.yes{background:#e2f6e9;color:#176c3c}.no{background:#ffeded;color:#b52e2e}.muted{color:var(--muted)}.pagination{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.hidden{display:none!important}.sidebar-collapsed .sidebar{transform:translateX(-100%)}.sidebar-collapsed.sidebar-peek .sidebar{transform:translateX(0);box-shadow:10px 0 32px #10243c55}.sidebar-collapsed .main{margin-left:0}.checkbar{display:flex;align-items:center;gap:8px}.small{font-size:12px}.right{margin-left:auto}.empty{padding:25px;text-align:center;color:var(--muted)}.modalback{position:fixed;inset:0;background:#10243c88;display:none;align-items:center;justify-content:center;z-index:50;padding:15px}.modalback.show{display:flex}.modal{background:white;border-radius:14px;padding:20px;max-width:460px;width:100%;box-shadow:0 20px 60px #0003}.modal h3{margin-top:0}@media(max-width:850px){.sidebar{width:260px;box-shadow:8px 0 30px #10243c22}.toggle{left:234px}.sidebar-collapsed .toggle{left:0}.sidebar-collapsed.sidebar-peek .toggle{left:236px}.main{margin-left:0}.sidebar-collapsed .sidebar{transform:translateX(-100%)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:13px}.periodbox label{display:none}}@media(min-width:851px){.sidebar-collapsed .sidebar{transform:translateX(-100%)}.sidebar-collapsed .main{margin-left:0}}
+.rbm-full .tablewrap{max-height:78vh;overflow:auto}.rbm-full table{font-size:11px;white-space:normal;table-layout:fixed;width:100%}.rbm-full th,.rbm-full td{padding:5px 4px;border-right:1px solid #aebdcd;border-bottom:1px solid #aebdcd;color:#111827;font-weight:600}.rbm-full td:nth-child(n+3),.rbm-full th:nth-child(n+3){text-align:center}.rbm-full th{background:#dce7f1;color:#111827;border-bottom:2px solid #8298ad}.rbm-full tbody tr:nth-child(even) td{background:#cfe3f1}.rbm-full tbody tr:nth-child(odd) td{background:#f5f8fb}.rbm-full tbody tr:hover td{background:#b9d8ed}.rbm-full .total-row td{background:#b5d9c8!important;font-weight:800;border-top:2px solid #6d9983}
+.th-wrap{height:auto;min-height:0;max-height:none;overflow-x:auto;overflow-y:visible;border:1px solid #b8c7d6;border-radius:10px}
+.th-table{min-width:max-content;width:max-content;border-collapse:separate;border-spacing:0;font-size:10px;background:#fff;table-layout:fixed}
+.th-table th,.th-table td{border-right:1px solid #aebdcd;border-bottom:1px solid #aebdcd;padding:2px 4px;color:#111827;text-align:center;white-space:nowrap;min-width:48px;line-height:1.2}
+.th-table th,.th-table td{color:#000!important}
+.th-table thead th{background:#dce7f1;position:sticky;top:0;z-index:2;font-weight:800}
+.th-table .left{text-align:left}
+.th-table .sticky{position:sticky;z-index:5;background:#e7eef5!important;box-sizing:border-box}
+.th-table thead .sticky{z-index:12;background:#b9d9c8!important;color:#102b20!important}
+.th-table .s1{left:0;width:88px!important;min-width:88px!important;max-width:88px!important}
+.th-table .s2{left:88px;width:145px!important;min-width:145px!important;max-width:145px!important}
+.th-table .s3{left:233px;width:78px!important;min-width:78px!important;max-width:78px!important}
+.th-table .s4{left:311px;width:95px!important;min-width:95px!important;max-width:95px!important;border-right:3px solid #607d99!important}
+.th-table .s5{left:406px;width:62px!important;min-width:62px!important;max-width:62px!important}
+.th-table .s6{left:468px;width:55px!important;min-width:55px!important;max-width:55px!important}
+.th-table .s7{left:523px;width:48px!important;min-width:48px!important;max-width:48px!important}
+.th-table .s8{left:571px;width:100px!important;min-width:100px!important;max-width:100px!important;border-right:3px solid #607d99!important}
+.th-table td.status-cell.th-ok{background:#c9ead5!important;color:#126b3a!important}
+.th-table td.status-cell.th-low{background:#f7d1d1!important;color:#a51d1d!important}
+.th-table .total-row td.sticky{background:#b9d9c8!important}
+.th-table .petugas td{background:#f3f8fc}
+.th-table .petugas:nth-child(even) td{background:#dcebf5}
+.th-table tbody tr.petugas:nth-child(odd) td{background:#f7fbff!important}
+.th-table tbody tr.petugas:nth-child(even) td{background:#cfe3f1!important}
+.th-table tbody tr.petugas:nth-child(odd) td.sticky{background:#f7fbff!important}
+.th-table tbody tr.petugas:nth-child(even) td.sticky{background:#cfe3f1!important}
+.th-table tbody tr.petugas td{color:#000!important;font-weight:600;border-bottom:1px solid #879bad!important}
+.th-table tbody tr.petugas td.status-cell.th-ok{background:#c9ead5!important;color:#000!important}
+.th-table tbody tr.petugas td.status-cell.th-low{background:#f4caca!important;color:#000!important}
+.th-table tbody tr.petugas td.day-a,
+.th-table tbody tr.petugas td.day-b{color:#000!important}
+
+.th-table .total-row td{background:#b9d9c8!important;font-weight:800;border-top:2px solid #6d9983}
+.th-table input{width:62px;min-width:54px;padding:4px;border:1px solid #9aabba;border-radius:5px;text-align:right;font-size:11px}
+.th-day-head{background:#c8d9e8!important}.th-controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0 10px}.th-controls label{display:inline-flex;gap:5px;align-items:center;padding:5px 8px;border:1px solid #b8c7d6;border-radius:7px;background:#fff;font-size:12px}.th-controls button{padding:5px 9px}.th-table .status-cell{font-weight:800}.th-table .total-row .sticky{background:#b9d9c8!important}.th-table .day-a{background:#f0f6fc}.th-table .day-b{background:#e1edf8}.th-table thead .day-a{background:#dceaf7!important}.th-table thead .day-b{background:#c9dff1!important}.th-table .day-start{border-left:3px solid #607d99!important}.th-table .day-end{border-right:3px solid #607d99!important}.th-table input.daily-target{width:43px;min-width:40px;padding:3px 2px;text-align:center;font-size:11px}
+.th-ok{color:#126b3a!important;font-weight:800}.th-low{color:#b42318!important;font-weight:800}
+
+/* Final REKAP TH color rules */
+.th-table thead th:not(.th-day-head){background:#b9d9c8!important;color:#102b20!important}
+.th-table tbody tr.petugas td.status-cell.th-ok,
+.th-table tbody tr.total-row td.status-cell.th-ok{background:#c9ead5!important;color:#126b3a!important}
+.th-table tbody tr.petugas td.status-cell.th-low,
+.th-table tbody tr.total-row td.status-cell.th-low{background:#f7d1d1!important;color:#a51d1d!important}
+
+/* Warna status target harian pada kolom KETERANGAN */
+.th-table tbody td.day-end.th-ok{background:#c9ead5!important;color:#126b3a!important;font-weight:800!important}
+.th-table tbody td.day-end.th-low{background:#f7d1d1!important;color:#a51d1d!important;font-weight:800!important}
+
+/* Status TARGET/KURANG berada di dalam span pada sel harian */
+.th-table tbody tr.petugas td.day-end span.th-ok,
+.th-table tbody tr.total-row td.day-end span.th-ok{
+  color:#126b3a!important;
+  font-weight:900!important;
+}
+.th-table tbody tr.petugas td.day-end span.th-low,
+.th-table tbody tr.total-row td.day-end span.th-low{
+  color:#b42318!important;
+  font-weight:900!important;
+}
+
+/* REKAP TH: baris ringkas, seluruh petugas terlihat dalam satu layar */
+.th-table{font-size:10px!important}
+.th-table th,.th-table td{padding:3px 5px!important;height:25px!important;line-height:1.15!important}
+.th-table .daily-target{height:22px!important;padding:1px 3px!important;width:48px!important}
+.th-wrap{max-height:none!important;overflow-y:visible!important}
+
+/* Filter kolom gaya spreadsheet */
+.excel-filterbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 2px;align-items:flex-start}
+.excel-filterbar details{position:relative}
+.excel-filterbar summary{list-style:none;cursor:pointer;border:1px solid #cbd6e2;border-radius:8px;padding:6px 10px;background:#f8fbff;color:#253b53;font-size:12px;font-weight:700}
+.excel-filterbar summary::-webkit-details-marker{display:none}
+.excel-filterbar summary:after{content:' ▾';color:#64748b}
+.excel-filter-menu{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:210px;max-height:270px;overflow:auto;background:#fff;border:1px solid #b9c8d8;border-radius:9px;box-shadow:0 10px 25px #142b4530;padding:9px}
+.excel-filter-menu input[type=search]{width:100%;padding:6px;border:1px solid #d5deea;border-radius:6px;margin-bottom:7px}
+.excel-filter-menu label{display:flex;gap:7px;align-items:center;padding:4px 2px;font-size:12px;white-space:normal}
+.excel-filter-menu .filter-actions{display:flex;gap:6px;border-bottom:1px solid #e2e8f0;padding-bottom:7px;margin-bottom:5px}
+.excel-filter-menu button{font-size:11px;padding:4px 7px;border:1px solid #d5deea;background:#f8fafc;border-radius:5px}
+.rbm-click{border:0;background:transparent;color:#174f80;text-decoration:underline;text-decoration-style:dotted;font-weight:800;cursor:pointer;padding:0 3px}
+.rbm-click:hover{color:#0b6b3a;background:#e4f5eb;border-radius:4px}
+
+/* Tampilan tabel data lebih rapat seperti spreadsheet */
+#pg-master table:not(.th-table), #pg-ambil table:not(.th-table), #pg-proses table:not(.th-table), #pg-cros table:not(.th-table) {
+  font-size: 11px;
+}
+#pg-master table:not(.th-table) th, #pg-master table:not(.th-table) td,
+#pg-ambil table:not(.th-table) th, #pg-ambil table:not(.th-table) td,
+#pg-proses table:not(.th-table) th, #pg-proses table:not(.th-table) td,
+#pg-cros table:not(.th-table) th, #pg-cros table:not(.th-table) td {
+  padding: 5px 7px !important;
+  line-height: 1.15 !important;
+  height: 27px;
+}
+#pg-master .excel-filterbar, #pg-ambil .excel-filterbar, #pg-proses .excel-filterbar {display:none!important}
+
+/* Tombol filter kecil di setiap judul kolom */
+th .th-filter {display:inline-flex;position:relative;vertical-align:middle;margin-left:4px}
+th .th-filter summary {list-style:none;cursor:pointer;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#334155;font-size:10px;line-height:14px;padding:0 3px}
+th .th-filter summary::-webkit-details-marker {display:none}
+th .th-filter summary:after {content:"▾"}
+th .th-filter[data-active="1"] summary {background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}
+th .th-filter .excel-filter-menu {left:auto;right:0;min-width:190px;text-align:left;font-weight:400}
+th .th-filter .excel-filter-menu label {display:flex;align-items:center;gap:6px;font-weight:400;white-space:normal}
+
+
+.tag.warn{background:#fff0c2;color:#8a5a00}
+#pg-proses .tablewrap tbody td{padding:5px 7px!important;line-height:1.15!important;height:27px}
+#pg-proses .excel-filter-menu{max-height:260px;overflow:auto}
+#pg-proses .th-filter[ data-active="1"] summary{background:#dbeafe}
+
+
+/* Tombol hapus semua filter */
+#clearMasterFilters,#clearAmbilFilters,#resetProc{white-space:nowrap}
+.filter-clear-hint{font-size:11px;color:#64748b}
+
+
+.dash-card{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.dash-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,55,85,.12)}
+.th-drill{border:0;background:transparent;padding:0;margin:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:2px}.th-drill:hover{text-decoration-color:currentColor;color:#075e9b}.dash-rupiah{margin-top:5px;font-size:13px;font-weight:700;color:#16804a;letter-spacing:.2px}.dash-date{margin-top:8px;width:100%;font-size:12px;padding:7px 9px}
+.rowpick{pointer-events:auto!important;cursor:pointer!important;width:16px;height:16px;accent-color:#1769aa}.dash-card{user-select:none}.cards{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body><div class="app" id="app"><aside class="sidebar"><div class="brand"><b>MONITORING TAGIHAN</b><small>PENGELOLAAN TAGIHAN PLN</small></div><div id="nav"></div><div class="sidefoot">Penyimpanan lokal<br>IndexedDB · Tidak tersinkron antar-PC<br><span id="dbInfo">Memuat database...</span></div></aside><main class="main"><div class="topbar"><button class="toggle" id="toggleSide" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu">«</button><b id="currentTitle">DASHBOARD</b><div class="periodbox"><label>PERIODE AKTIF</label><input type="month" id="period"></div></div><div class="content">
+<section class="page active" id="pg-dashboard"><div class="titlebar"><div><h2>Dashboard</h2><div class="sub">Ringkasan periode yang sedang dipilih</div></div></div><div class="cards"><div class="card dash-card" data-dash-target="ambil"><small>DATA AMBIL</small><strong id="statRows">0</strong><div class="dash-rupiah" id="statRowsRp">RP 0</div></div><div class="card dash-card" data-dash-target="BELUM LUNAS"><small>BELUM LUNAS</small><strong id="statBelum">0</strong><div class="dash-rupiah" id="statBelumRp">RP 0</div></div><div class="card dash-card" data-dash-target="LUNAS TOTAL"><small>LUNAS TOTAL</small><strong id="statLunasTotal">0</strong><div class="dash-rupiah" id="statLunasTotalRp">RP 0</div></div><div class="card dash-card" data-dash-target="LUNAS"><small>LUNAS BELUM DITANDAI</small><strong id="statLunasCek">0</strong><div class="dash-rupiah" id="statLunasCekRp">RP 0</div></div><div class="card dash-card"><small>LUNAS SUDAH DITANDAI</small><strong id="statLunas">0</strong><div class="dash-rupiah" id="statLunasRp">RP 0</div><select id="dashPaidDate" class="field dash-date"><option value="">Pilih tanggal pelunasan</option></select></div></div><div class="panel"><b>Alur pengolahan</b><p class="sub">DATA AMBIL + DATA MASTER → DATA PROSES. CROS berdiri sendiri sebagai alat pencarian IDPEL dan memperbarui kolom CEK. Keputusan pelunasan tetap dilakukan manual melalui kolom KETERANGAN.</p><div class="notice" id="dashNote">Pilih periode, lalu unggah DATA MASTER dan DATA AMBIL.</div></div></section>
+<section class="page" id="pg-master"><div class="titlebar"><div><h2>DATA MASTER</h2><div class="sub">Data global, digunakan bersama oleh semua periode</div></div><span id="masterCount" class="muted">0 baris</span></div><div class="panel"><div class="uploadbox"><b>Upload / ganti DATA MASTER</b><p class="sub">Excel dengan kolom IDPEL, NAMA PETUGAS, RBM, U, KDDK, TARIF, DAYA. Upload ulang mengganti master global.</p><div class="row"><input class="field" type="file" id="masterFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadMaster">Upload DATA MASTER</button></div></div><div class="row"><input class="field" id="masterSearch" placeholder="Cari IDPEL / nama / petugas / RBM" style="min-width:240px;flex:1"><button class="btn" id="clearMasterFilters">Hapus Semua Filter</button><button class="btn danger" id="deleteMaster">Hapus total DATA MASTER</button></div><div id="masterExcelFilters" class="excel-filterbar"></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>IDPEL</th><th>NAMA</th><th>PETUGAS</th><th>RBM</th><th>U</th><th>KDDK</th><th>TARIF</th><th>DAYA</th><th>AKSI</th></tr></thead><tbody id="masterRows"></tbody></table></div><div class="pagination"><span id="masterPage" class="sub"></span><button class="btn" id="masterPrev">‹</button><button class="btn" id="masterNext">›</button><span class="sub">50 baris/halaman</span></div></div></section>
+<section class="page" id="pg-ambil"><div class="titlebar"><div><h2>DATA AMBIL</h2><div class="sub">Data dasar pelanggan dan tagihan untuk periode aktif</div></div></div><div class="panel"><div class="uploadbox"><b>Upload DATA AMBIL</b><p class="sub">Membaca sheet pertama; kolom IDPEL, NAMA, TARIF, DAYA, ALAMAT, LEMBAR, RPTAG, RPBK.</p><div class="row"><input class="field" type="file" id="ambilFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadAmbil">Proses DATA AMBIL</button></div></div><div class="row" style="justify-content:space-between"><div class="notice warning" style="flex:1">Upload ulang mengganti DATA AMBIL periode aktif. KETERANGAN pelunasan untuk IDPEL yang sama dipertahankan.</div><button class="btn danger" id="deleteAmbil">Hapus total DATA AMBIL</button></div><div id="ambilSummary" class="sub"></div></div><div class="panel"><div class="row"><input class="field" id="ambilSearch" placeholder="Cari IDPEL / nama / alamat" style="flex:1;min-width:220px"><button class="btn" id="clearAmbilFilters">Hapus Semua Filter</button><span id="ambilCount" class="sub"></span></div><div id="ambilExcelFilters" class="excel-filterbar"></div><div class="tablewrap"><table><thead><tr><th>NO</th><th>IDPEL</th><th>KODUK</th><th>NAMA</th><th>ALAMAT</th><th>TARIF</th><th>DAYA</th><th>KOGOL</th><th>LEMBAR</th><th>RPTAG</th><th>RPBK</th></tr></thead><tbody id="ambilRows"></tbody></table></div><div class="pagination"><span id="ambilPage" class="sub"></span><button class="btn" id="ambilPrev">‹</button><button class="btn" id="ambilNext">›</button><select class="field" id="ambilSize"><option selected>10</option><option>25</option><option>50</option></select></div></div></section>
+<section class="page" id="pg-proses"><div class="titlebar"><div><h2>DATA PROSES</h2><div class="sub">Gabungan otomatis DATA AMBIL dan DATA MASTER</div></div><button class="btn" id="rebuild" title="Menyusun ulang DATA PROSES dari DATA AMBIL dan DATA MASTER">Bangun ulang dari sumber</button></div><div class="panel"><div class="row"><input class="field" id="procSearch" placeholder="Cari IDPEL / nama / alamat / KODUK" style="flex:1;min-width:220px"><select class="field" id="procPetugas"><option value="">Semua petugas</option></select><select class="field" id="procRbm"><option value="">Semua RBM</option></select><select class="field" id="procCek"><option value="">Semua CEK</option><option>ADA</option><option>TIDAK</option></select><select class="field" id="procKet"><option value="">Semua STATUS</option><option value="BELUM LUNAS">BELUM LUNAS</option><option value="LUNAS">LUNAS</option><option value="SUDAH TANGGAL LUNAS">SUDAH TANGGAL LUNAS</option></select><select class="field" id="procPaidDate" style="display:none"><option value="">Semua tanggal lunas</option></select><button class="btn" id="resetProc">Hapus Semua Filter</button></div><div id="procExcelFilters" class="excel-filterbar"></div><div class="row" style="margin-top:10px"><label class="checkbar"><input type="checkbox" id="selectPage"> Pilih semua hasil filter</label><button class="btn primary" id="markPaid">Isi tanggal lunas</button><button class="btn" id="correctPaid">Koreksi tanggal terpilih</button><span class="sub" id="procCount"></span></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>PILIH</th><th>NO</th><th>IDPEL</th><th>KODUK</th><th>NAMA</th><th>ALAMAT</th><th>TRP</th><th>DY</th><th>BLN TH S/D</th><th>BLN TH</th><th>LB</th><th>PAL</th><th>BK</th><th>ADMIN</th><th>TOTAL</th><th>CATER</th><th>RBM</th><th>KODE PETUGAS</th><th>LBKB</th><th>STEMPEN</th><th>CEK</th><th>KETERANGAN</th><th>KOGOL</th></tr></thead><tbody id="procRows"></tbody></table></div><div class="pagination"><span id="procPage" class="sub"></span><button class="btn" id="procPrev">‹</button><button class="btn" id="procNext">›</button><select class="field" id="procSize"><option selected>10</option><option>25</option><option>50</option></select></div></div></section>
+<section class="page" id="pg-cros"><div class="titlebar"><div><h2>CROS</h2><div class="sub">Pencarian IDPEL dan riwayat upload dalam satu menu</div></div></div><div class="panel"><div class="uploadbox"><b>Upload CROS Excel</b><p class="sub">Membaca kolom IDPEL saja. Jika tidak ada judul kolom IDPEL, kolom pertama digunakan.</p><div class="row"><input class="field" type="file" id="crosFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadCros">Proses CROS</button></div></div><b>Atau tempel daftar IDPEL</b><textarea id="crosText" class="field" style="width:100%;min-height:80px;margin:8px 0" placeholder="Satu IDPEL per baris atau pisahkan dengan spasi/koma"></textarea><div class="row"><button class="btn primary" id="pasteCros">Cari IDPEL</button><button class="btn" id="clearCros">Bersihkan</button></div><div id="crosResult" class="notice">Belum ada proses CROS pada periode ini.</div></div><div class="panel"><div class="titlebar"><h3>Riwayat CROS</h3><button class="btn danger" id="clearCrosHistory">Hapus riwayat CROS</button></div><div class="tablewrap"><table><thead><tr><th>WAKTU UPLOAD</th><th>NAMA FILE / SUMBER</th><th>JUMLAH IDPEL</th><th>DITEMUKAN DI DATA PROSES</th></tr></thead><tbody id="crosHistory"></tbody></table></div><div class="pagination"><span id="crosHistoryPage" class="sub"></span><button class="btn" id="crosHistoryPrev">‹</button><button class="btn" id="crosHistoryNext">›</button></div></div></section>
+<section class="page" id="pg-rbm"><div class="titlebar"><div><h2>REKAP RBM</h2><div class="sub">Sisa tagihan belum lunas per petugas, kelompok A–G</div></div></div><div class="panel"><div class="notice warning">Tampilan rekap akan dihitung dari DATA PROSES setelah rumus dan daftar petugas divalidasi terhadap workbook asli. NON BILLER ditentukan dari daya ≥ 33.000 VA.</div><div id="rbmPreview" class="sub">Belum ada DATA PROSES.</div></div></section>
+<section class="page" id="pg-th"><div class="titlebar"><div><h2>REKAP TH</h2><div class="sub">Target total, target harian, realisasi dan sisa tagihan</div></div></div><div class="panel"><div class="notice">REKAP TH menghitung tagihan belum lunas dan realisasi lunas berdasarkan tanggal pada KETERANGAN. Target harian otomatis dibagi dari tanggal 21 sampai akhir bulan. TARGET TOTAL dapat disesuaikan per petugas.</div><div id="thPreview" class="sub">Belum ada DATA PROSES.</div></div></section>
+<section class="page" id="pg-settings"><div class="titlebar"><div><h2>PENGELOLAAN DATA</h2><div class="sub">Pengaturan periode, ADMIN, BK, backup dan restore</div></div></div><div class="panel"><h3>Pengaturan periode aktif</h3><div class="row"><input class="field" type="month" id="newPeriod"><button class="btn primary" id="switchPeriod">Buka / buat periode</button></div><hr><h3>Pengaturan tagihan periode ini</h3><div class="row"><label>ADMIN per pelanggan (Rp)</label><input class="field" type="number" id="adminRate" min="0" value="4800"><button class="btn primary" id="saveAdmin">Simpan ADMIN</button><label><input type="checkbox" id="bkActive" checked> BK aktif</label></div><hr><h3>Backup & Restore</h3><div class="row"><button class="btn primary" id="backupAll">Backup seluruh database (JSON)</button><label class="btn">Restore JSON <input type="file" id="restoreFile" accept=".json" hidden></label></div><div class="notice warning">Database tersimpan di browser/perangkat ini. Backup diperlukan untuk memindahkan data ke PC lain.</div><hr><h3>Hapus periode aktif</h3><div class="notice warning">Menghapus seluruh isi periode aktif: DATA AMBIL, DATA PROSES, data CROS dan riwayatnya, serta pengaturan ADMIN/BK periode tersebut. DATA MASTER global tidak ikut terhapus.</div><button class="btn danger" id="deletePeriod">Hapus seluruh data periode aktif</button></div></section>
+</div></main></div><div class="modalback" id="paidModal"><div class="modal"><h3>Tandai pelanggan lunas</h3><p class="sub">Tanggal ini akan disimpan pada kolom KETERANGAN untuk semua IDPEL yang dipilih.</p><label>Tanggal pelunasan</label><input type="date" class="field" id="paidDate" style="width:100%;margin:8px 0 15px"><div class="row"><button class="btn primary" id="savePaid">Simpan penandaan</button><button class="btn" id="cancelPaid">Batal</button></div></div></div>
+<div class="modalback" id="correctModal"><div class="modal"><h3>Koreksi tanggal pelunasan massal</h3><p class="sub">Tanggal pelunasan pelanggan terpilih akan diganti dengan tanggal baru.</p><label>Tanggal pelunasan yang benar</label><input type="date" class="field" id="correctDate" style="width:100%;margin:8px 0 15px"><div class="row"><button class="btn primary" id="saveCorrection">Simpan koreksi</button><button class="btn" id="cancelCorrection">Batal</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id), PAGE=10;let db,state={master:[],periods:{},active:''},procPage=0,masterPage=0,ambilPage=0,crosHistoryPage=0,selectedPaid=[];
+const navItems=[['dashboard','▦','DASHBOARD'],['master','▤','DATA MASTER'],['ambil','▥','DATA AMBIL'],['proses','▦','DATA PROSES'],['cros','⌕','CROS'],['rbm','▥','REKAP RBM'],['th','◷','REKAP TH'],['settings','⚙','PENGELOLAAN DATA']];
+function periodData(){return state.periods[state.active]||(state.periods[state.active]={ambil:[],rows:[],cros:[],history:[],adminRate:4800,bkActive:true})}
+function openDB(){return new Promise((res,rej)=>{let q=indexedDB.open('monitoring_tagihan_stage2',1);q.onupgradeneeded=()=>q.result.createObjectStore('main');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}function save(){return new Promise((res,rej)=>{let tx=db.transaction('main','readwrite');tx.objectStore('main').put(state,'state');tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}function load(){return new Promise((res,rej)=>{let q=db.transaction('main').objectStore('main').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+const norm=s=>String(s??'').trim().toUpperCase().replace(/\s+/g,' ');function idnorm(v){if(v==null)return'';let s=String(v).trim();if(/^\d+(\.0+)?$/.test(s))s=s.replace(/\.0+$/,'');return s.replace(/\s/g,'')}
+function fmt(v){return Number(v||0).toLocaleString('id-ID')}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function keymap(row){let o={};Object.keys(row).forEach(k=>o[norm(k)]=row[k]);return o}function val(o,names){for(let n of names){let k=norm(n);if(o[k]!==undefined)return o[k]}return''}
+async function readExcel(file){if(!window.XLSX)throw Error('Library Excel belum termuat. Periksa internet lalu muat ulang.');let buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:false});let sn=wb.SheetNames[0],rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:'',raw:false});return{sheet:sn,rows}}
+function nav(){ $('nav').innerHTML=navItems.map(([id,ic,t])=>`<button class="navbtn ${id==='dashboard'?'active':''}" data-page="${id}"><span>${ic}</span><span>${t}</span></button>`).join('');document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page))}
+function exportCurrentPage(page){
+ const p=periodData();let rows=[],name='MONITORING_TAGIHAN_'+page.toUpperCase();
+ const make=(data,sheet)=>{if(!data.length){alert('Tidak ada data untuk diekspor pada periode ini.');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),sheet||'Data');XLSX.writeFile(wb,name+'_'+state.active+'.xlsx')};
+ if(page==='master'){const q=norm($('masterSearch').value),data=state.master.filter(x=>(!q||[x.idpel,x.nama,x.petugas,x.rbm].some(v=>norm(v).includes(q)))&&passesExcelFilters('master',x));make(data.map(x=>({'IDPEL':x.idpel,'NAMA':x.nama,'PETUGAS':x.petugas,'RBM':x.rbm,'KODE PETUGAS':x.kodePetugas,'KELOMPOK':x.kelompok,'TARIF':x.tarif,'DAYA':x.daya})),'DATA MASTER');}
+ else if(page==='ambil'){const q=norm($('ambilSearch').value),data=p.ambil.filter(x=>(!q||[x.idpel,x.nama,x.alamat,x.koduk].some(v=>norm(v).includes(q)))&&passesExcelFilters('ambil',x));make(data.map(x=>({'IDPEL':x.idpel,'KODUK':x.koduk,'NAMA':x.nama,'ALAMAT':x.alamat,'TARIF':x.tarif,'DAYA':x.daya,'KOGOL':x.kogol,'LEMBAR':x.lb,'RPTAG':x.pal,'RPBK':x.bkAsli})),'DATA AMBIL');}
+ else if(page==='proses')make(filteredRows().map(r=>({'NO':r.no,'IDPEL':r.idpel,'KODUK':r.koduk,'NAMA':r.nama,'ALAMAT':r.alamat,'TARIF':r.trp,'DAYA':r.dy,'LB':r.lb,'PAL':r.pal,'BK':r.bk,'ADMIN':r.admin,'TOTAL':r.total,'CATER':r.cater,'RBM':r.rbm,'KODE PETUGAS':r.kodePetugas,'LBKB':r.lbkb,'CEK':r.cek,'KETERANGAN':paidStatus(r)==='SUDAH TANGGAL LUNAS'?r.keterangan:paidStatus(r)})),'DATA PROSES');
+ else if(page==='cros')make(p.history.map(x=>({'WAKTU':x.date,'SUMBER':x.source,'JUMLAH IDPEL':x.count,'DITEMUKAN':x.found})),'RIWAYAT CROS');
+ else if(page==='rbm'||page==='th'){
+  const table=document.querySelector('#'+(page==='rbm'?'rbmPreview':'thPreview')+' table');
+  if(!table){alert('Tabel belum tersedia untuk diekspor.');return}
+  const wb=XLSX.utils.table_to_book(table,{sheet:page==='rbm'?'REKAP RBM':'REKAP TH'});XLSX.writeFile(wb,name+'_'+state.active+'.xlsx');return;
+ }
+}
+function ensureExportButton(page){
+ const titles={master:'pg-master',ambil:'pg-ambil',proses:'pg-proses',cros:'pg-cros',rbm:'pg-rbm',th:'pg-th'};
+ const root=document.getElementById(titles[page]);if(!root||root.querySelector('.export-page'))return;
+ const btn=document.createElement('button');btn.className='btn green export-page';btn.textContent='Ekspor Excel';btn.type='button';btn.onclick=()=>exportCurrentPage(page);
+ const target=root.querySelector('.titlebar')||root;target.appendChild(btn);
+}
+
+function showPage(id){ensureExportButton(id);document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+id));$('currentTitle').textContent=navItems.find(x=>x[0]===id)?.[2]||id.toUpperCase();if(id==='master')renderMaster();if(id==='ambil')renderAmbil();if(id==='proses')renderProcess();if(id==='cros')renderCros();if(id==='rbm')renderRbm();if(id==='th')renderTh()}
+function masterObj(o){return{idpel:idnorm(val(o,['IDPEL'])),koduk:val(o,['KODUK']),nama:val(o,['NAMA']),alamat:val(o,['ALAMAT']),tarif:val(o,['TARIF']),daya:Number(val(o,['DAYA']))||0,petugas:val(o,['NAMA PETUGAS']),rbm:val(o,['RBM']),f:val(o,['F']),kelompok:String(val(o,['U'])).trim().toUpperCase(),p:val(o,['P']),kodePetugas:val(o,['KDDK']),no:val(o,['NO']),urut:val(o,['URUT'])}}
+$('uploadMaster').onclick=async()=>{let f=$('masterFile').files[0];if(!f)return alert('Pilih file DATA MASTER.');try{let {rows}=await readExcel(f),arr=rows.map(x=>masterObj(keymap(x))).filter(x=>x.idpel);if(!arr.length)throw Error('Tidak ditemukan kolom IDPEL/data.');if(!confirm(`Mengganti DATA MASTER global dengan ${fmt(arr.length)} baris? DATA periode tidak dihapus.`))return;state.master=arr;await save();$('masterFile').value='';renderMaster();refreshDashboard();alert(`DATA MASTER berhasil disimpan: ${fmt(arr.length)} IDPEL.`)}catch(e){alert('Upload DATA MASTER gagal: '+e.message)}};
+
+const excelFilterState={master:{},ambil:{},proses:{}};
+function headerFilterValue(page,row,key){
+ if(page==='proses' && key==='keterangan'){
+   const status=paidStatus(row);
+   return status==='SUDAH TANGGAL LUNAS'?String(row.keterangan||''):status;
+ }
+ return String(row[key]??'');
+}
+function passesExcelFilters(page,row){const st=excelFilterState[page]||{};return Object.entries(st).every(([key,values])=>values===undefined||values===null||values.includes(headerFilterValue(page,row,key)))}
+function renderExcelFilters(containerId,page,rows,fields,rerender){const host=$(containerId);if(!host)return;host.innerHTML=fields.map(([key,label])=>{const vals=[...new Set(rows.map(r=>String(r[key]??'')))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));const selected=excelFilterState[page][key];return `<details><summary>${esc(label)}${selected!==undefined?' ('+selected.length+')':''}</summary><div class="excel-filter-menu"><input type="search" placeholder="Cari pilihan..." oninput="this.parentElement.querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(this.value.toLowerCase()))"><div class="filter-actions"><button type="button" data-filter-all="${page}|${key}">Pilih semua</button><button type="button" data-filter-none="${page}|${key}">Kosongkan</button></div>${vals.map(v=>`<label><input type="checkbox" data-xfilter="${page}|${key}" value="${esc(v)}" ${selected===undefined||selected.includes(v)?'checked':''}>${esc(v||'(Kosong)')}</label>`).join('')}</div></details>`}).join('');host.querySelectorAll('[data-xfilter]').forEach(c=>c.onchange=()=>{const [pg,key]=c.dataset.xfilter.split('|'),all=[...host.querySelectorAll(`[data-xfilter="${pg}|${key}"]`)],chosen=all.filter(x=>x.checked).map(x=>x.value);excelFilterState[pg][key]=chosen.length===all.length?undefined:chosen;rerender()});host.querySelectorAll('[data-filter-all],[data-filter-none]').forEach(b=>b.onclick=()=>{const attr=b.dataset.filterAll||b.dataset.filterNone,[pg,key]=attr.split('|'),all=[...host.querySelectorAll(`[data-xfilter="${pg}|${key}"]`)];excelFilterState[pg][key]=b.dataset.filterAll?undefined:[];all.forEach(x=>x.checked=!!b.dataset.filterAll);rerender()})}
+
+const headerFilterCache=new WeakMap();
+function attachHeaderFilters(tableSelector,page,rows,keys,rerender){
+ const table=document.querySelector(tableSelector); if(!table)return;
+ // Perbarui daftar pilihan dari seluruh data terbaru setiap render/perubahan periode.
+ // Hapus dropdown lama agar nilai tanggal terbaru (mis. 23–25 NOP) tidak tertinggal dari cache awal.
+ table.querySelectorAll('thead .th-filter').forEach(el=>el.remove());
+ headerFilterCache.delete(table);
+ if(!headerFilterCache.has(table)){
+   const obj={};
+   keys.filter(Boolean).forEach(key=>obj[key]=[...new Set(rows.map(r=>headerFilterValue(page,r,key)))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})));
+   headerFilterCache.set(table,obj);
+ }
+ const cachedByKey=headerFilterCache.get(table);
+ const heads=table.querySelectorAll('thead tr:first-child th');
+ heads.forEach((th,i)=>{
+   const key=keys[i]; if(!key || th.querySelector('.th-filter'))return;
+   const wrap=document.createElement('details');wrap.className='th-filter';
+   const summary=document.createElement('summary');summary.title='Filter '+th.textContent.trim();wrap.appendChild(summary);
+   const menu=document.createElement('div');menu.className='excel-filter-menu';wrap.appendChild(menu);
+   let built=false;
+   function syncChecks(){
+     const selected=excelFilterState[page][key];
+     menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=selected===undefined||selected.includes(c.value));
+     wrap.dataset.active=selected===undefined?'0':'1';
+   }
+   function build(){
+     if(built){syncChecks();return} built=true;
+     const vals=cachedByKey[key]||[];
+     const selected=excelFilterState[page][key];
+     menu.innerHTML=`<input type="search" placeholder="Cari pilihan..."><div class="filter-actions"><button type="button" data-all>Pilih semua</button><button type="button" data-none>Kosongkan</button></div>${vals.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${selected===undefined||selected.includes(v)?'checked':''}>${esc(v||'(Kosong)')}</label>`).join('')}`;
+     menu.querySelector('input[type=search]').addEventListener('input',e=>menu.querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
+     function apply(){
+       const checks=[...menu.querySelectorAll('input[type=checkbox]')],chosen=checks.filter(c=>c.checked).map(c=>c.value);
+       excelFilterState[page][key]=chosen.length===checks.length?undefined:chosen;
+       syncChecks();rerender();
+     }
+     menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',apply));
+     menu.querySelector('[data-all]').onclick=()=>{
+       menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=true);
+       excelFilterState[page][key]=undefined;syncChecks();rerender();
+     };
+     menu.querySelector('[data-none]').onclick=()=>{
+       menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+       excelFilterState[page][key]=[];syncChecks();rerender();
+     };
+   }
+   wrap.addEventListener('toggle',()=>{if(wrap.open)build()});
+   th.appendChild(wrap);
+ });
+}
+if(!window.__headerFilterOutsideHandler){
+ window.__headerFilterOutsideHandler=true;
+ document.addEventListener('pointerdown',e=>{
+   document.querySelectorAll('th .th-filter[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('th .th-filter[open]').forEach(d=>d.open=false)});
+}
+
+function renderMaster(){let q=norm($('masterSearch').value),base=state.master.filter(x=>!q||[x.idpel,x.nama,x.petugas,x.rbm].some(v=>norm(v).includes(q)));attachHeaderFilters('#pg-master table','master',base,['idpel','nama','petugas','rbm','kelompok','kodePetugas','tarif','daya',null],()=>{masterPage=0;renderMaster()});let a=base.filter(x=>passesExcelFilters('master',x)),start=masterPage*PAGE;$('masterCount').textContent=fmt(a.length)+' dari '+fmt(state.master.length)+' baris';$('masterRows').innerHTML=a.slice(start,start+PAGE).map(x=>`<tr><td>${esc(x.idpel)}</td><td>${esc(x.nama)}</td><td>${esc(x.petugas)}</td><td>${esc(x.rbm)}</td><td>${esc(x.kelompok)}</td><td>${esc(x.kodePetugas)}</td><td>${esc(x.tarif)}</td><td>${fmt(x.daya)}</td><td><button class="btn" onclick="editMaster('${esc(x.idpel)}')">Edit</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">Tidak ada data.</td></tr>';$('masterPage').textContent=`${a.length?start+1:0}–${Math.min(start+PAGE,a.length)} dari ${fmt(a.length)}`;$('masterPrev').disabled=masterPage===0;$('masterNext').disabled=start+PAGE>=a.length}
+window.editMaster=async id=>{let x=state.master.find(x=>x.idpel===id);if(!x)return;let pet=prompt('Nama petugas',x.petugas);if(pet===null)return;let group=prompt('Kode kelompok U (A–G)',x.kelompok);if(group===null)return;let code=prompt('Kode petugas (KDDK)',x.kodePetugas);if(code===null)return;x.petugas=pet;x.kelompok=group.toUpperCase();x.kodePetugas=code;await save();renderMaster();alert('Data master diperbarui. Untuk menerapkan ke DATA PROSES, gunakan Bangun ulang dari sumber pada periode terkait.')};$('deleteMaster').onclick=async()=>{if(!confirm('Hapus seluruh DATA MASTER global? DATA AMBIL dan DATA PROSES periode tidak dihapus.'))return;if(prompt('Ketik HAPUS MASTER untuk melanjutkan')!=='HAPUS MASTER')return;state.master=[];await save();renderMaster();refreshDashboard()};$('clearMasterFilters').onclick=()=>{ $('masterSearch').value=''; excelFilterState.master={}; masterPage=0; renderMaster(); };
+$('masterSearch').oninput=()=>{masterPage=0;renderMaster()};$('masterPrev').onclick=()=>{masterPage=Math.max(0,masterPage-1);renderMaster()};$('masterNext').onclick=()=>{masterPage++;renderMaster()};
+function buildRows(ambil,old){let mm=new Map(state.master.map(m=>[m.idpel,m]));return ambil.map((a,i)=>{let m=mm.get(a.idpel)||{},o=old.get(a.idpel)||{},pal=Number(a.pal)||0,bkAsli=Number(a.bkAsli)||0,bk=periodData().bkActive?bkAsli:0,admin=Number(periodData().adminRate??4800);return{no:i+1,idpel:a.idpel,koduk:a.koduk||m.koduk||'',nama:a.nama||m.nama||'',alamat:a.alamat||m.alamat||'',trp:a.tarif||m.tarif||'',dy:Number(a.daya||m.daya)||0,blnSampai:a.blnSampai||'',blnTh:a.blnTh||'',lb:Number(a.lb)||1,pal,bk,bkAsli,admin,total:pal+bk+admin,cater:m.petugas||'',rbm:m.rbm||'',kodePetugas:m.kodePetugas||'',lbkb:m.kelompok||'',stemp:m.p||'',cek:periodData().cros.length?(periodData().cros.includes(a.idpel)?'ADA':'TIDAK'):'',keterangan:o.keterangan||'BELUM LUNAS',kogol:a.kogol||'',masterFound:!!m}})}
+function renderAmbil(){let p=periodData(),q=norm($('ambilSearch')?.value||''),base=p.ambil.filter(x=>!q||[x.idpel,x.nama,x.alamat,x.koduk].some(v=>norm(v).includes(q)));attachHeaderFilters('#pg-ambil table','ambil',base,['no','idpel','koduk','nama','alamat','tarif','daya','kogol','lb','pal','bkAsli'],()=>{ambilPage=0;renderAmbil()});let a=base.filter(x=>passesExcelFilters('ambil',x)),size=Number($('ambilSize')?.value||10),start=ambilPage*size;$('ambilRows').innerHTML=a.slice(start,start+size).map((x,i)=>`<tr><td>${start+i+1}</td><td>${esc(x.idpel)}</td><td>${esc(x.koduk)}</td><td>${esc(x.nama)}</td><td>${esc(x.alamat)}</td><td>${esc(x.tarif)}</td><td>${fmt(x.daya)}</td><td>${esc(x.kogol)}</td><td>${fmt(x.lb)}</td><td>${fmt(x.pal)}</td><td>${fmt(x.bkAsli)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Belum ada DATA AMBIL pada periode ini.</td></tr>';$('ambilCount').textContent=`${fmt(a.length)} dari ${fmt(p.ambil.length)} IDPEL`;$('ambilPage').textContent=`${a.length?start+1:0}–${Math.min(start+size,a.length)} dari ${fmt(a.length)} baris`;$('ambilPrev').disabled=ambilPage===0;$('ambilNext').disabled=start+size>=a.length}
+$('clearAmbilFilters').onclick=()=>{ $('ambilSearch').value=''; excelFilterState.ambil={}; ambilPage=0; renderAmbil(); };
+['ambilSearch','ambilSize'].forEach(id=>$(id).addEventListener('input',()=>{ambilPage=0;renderAmbil()}));$('ambilPrev').onclick=()=>{ambilPage=Math.max(0,ambilPage-1);renderAmbil()};$('ambilNext').onclick=()=>{ambilPage++;renderAmbil()};
+$('uploadAmbil').onclick=async()=>{let f=$('ambilFile').files[0];if(!f)return alert('Pilih file DATA AMBIL.');try{let {rows,sheet}=await readExcel(f),ambil=rows.map(r=>{let o=keymap(r);return{idpel:idnorm(val(o,['IDPEL'])),koduk:val(o,['KODUK']),nama:val(o,['NAMA']),alamat:val(o,['ALAMAT']),tarif:val(o,['TARIF']),daya:val(o,['DAYA']),kogol:val(o,['KOGOL']),lb:val(o,['LEMBAR']),pal:val(o,['RPTAG']),bkAsli:val(o,['RPBK']),blnSampai:val(o,['BLN TH S/D']),blnTh:val(o,['BLN TH'])}}).filter(x=>x.idpel);if(!ambil.length)throw Error('Kolom IDPEL tidak ditemukan.');let p=periodData();if(p.ambil.length&&!confirm(`Ganti DATA AMBIL periode ${state.active} dengan ${fmt(ambil.length)} IDPEL? Keterangan lunas IDPEL yang sama dipertahankan.`))return;let old=new Map(p.rows.map(r=>[r.idpel,r]));p.ambil=ambil;p.rows=buildRows(ambil,old);await save();$('ambilFile').value='';$('ambilSummary').textContent=`Berhasil membaca ${fmt(ambil.length)} IDPEL dari sheet ${sheet}. ${fmt(p.rows.filter(r=>!r.masterFound).length)} IDPEL belum ditemukan di DATA MASTER.`;refreshDashboard();renderAmbil();renderProcess();renderRbm();renderTh();alert('DATA AMBIL berhasil diproses. DATA PROSES telah dibentuk.') }catch(e){alert('Upload DATA AMBIL gagal: '+e.message)}};
+$('rebuild').onclick=async()=>{let p=periodData(),old=new Map(p.rows.map(r=>[r.idpel,r]));if(!p.ambil.length)return alert('Upload DATA AMBIL terlebih dahulu.');if(!confirm(`Bangun ulang DATA PROSES periode ${state.active} dari ${fmt(p.ambil.length)} DATA AMBIL dan DATA MASTER global? Penggabungan berdasarkan IDPEL. KETERANGAN untuk IDPEL yang sama dipertahankan. Filter dan tampilan akan diperbarui. DATA AMBIL dan DATA MASTER tidak dihapus.`))return;p.rows=buildRows(p.ambil,old);procPage=0;processDrilldown=null;await save();renderProcess();renderRbm();renderTh();refreshDashboard();alert('DATA PROSES diperbarui.')};
+let processDrilldown=null;
+function paidStatus(r){
+ const k=String(r.keterangan||'').trim();
+ if(k && k!=='BELUM LUNAS')return 'SUDAH TANGGAL LUNAS';
+ if(r.cek==='TIDAK')return 'LUNAS';
+ return 'BELUM LUNAS';
+}
+const processSortedArrays=new WeakSet();
+function ensureProcessOrder(rows){if(!Array.isArray(rows)||processSortedArrays.has(rows))return;rows.sort((a,b)=>String(a.kodePetugas||'').localeCompare(String(b.kodePetugas||''),'id',{numeric:true})||String(a.idpel).localeCompare(String(b.idpel),'id',{numeric:true}));processSortedArrays.add(rows)}
+function filteredRows(){let p=periodData(),q=norm($('procSearch').value),pet=$('procPetugas').value,rbm=$('procRbm').value,cek=$('procCek').value,ket=$('procKet').value,paidDate=$('procPaidDate')?.value||'';return p.rows.filter(r=>(!q||[r.idpel,r.nama,r.alamat,r.koduk].some(v=>norm(v).includes(q)))&&(!pet||String(r.kodePetugas||'').trim()===pet)&&(!rbm||String(r.lbkb||'').toUpperCase()===rbm)&&(!cek||r.cek===cek)&&(!ket||paidStatus(r)===ket)&&(!paidDate||String(r.keterangan||'').trim()===paidDate)&&(!processDrilldown||((!processDrilldown.code||String(r.kodePetugas||'').trim()===processDrilldown.code)&&(!processDrilldown.lbkb||String(r.lbkb||'').toUpperCase()===processDrilldown.lbkb)&&(!processDrilldown.nonBiller||(!String(r.kodePetugas||'').trim()&&!String(r.cater||'').trim()))&&(!processDrilldown.date||String(r.keterangan||'').trim()===processDrilldown.date)))&&passesExcelFilters('proses',r))}
+function renderProcess(){let p=periodData();ensureProcessOrder(p.rows);let pets=[...new Set(p.rows.map(r=>String(r.kodePetugas||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})),lbkbs=[...new Set(p.rows.map(r=>String(r.lbkb||'').trim().toUpperCase()).filter(x=>/^[A-G]$/.test(x)))].sort();let fill=(id,arr,label)=>{let el=$(id),v=el.value;el.innerHTML=`<option value="">${label}</option>`+arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');el.value=arr.includes(v)?v:''};fill('procPetugas',pets,'Semua petugas');fill('procRbm',lbkbs,'Semua RBM');
+ const ketEl=$('procKet'),oldKet=ketEl.value,hasLunas=p.rows.some(r=>paidStatus(r)==='LUNAS');
+ ketEl.innerHTML='<option value="">Semua STATUS</option><option value="BELUM LUNAS">BELUM LUNAS</option>'+(hasLunas?'<option value="LUNAS">LUNAS</option>':'')+'<option value="SUDAH TANGGAL LUNAS">SUDAH TANGGAL LUNAS</option>';
+ ketEl.value=[...ketEl.options].some(o=>o.value===oldKet)?oldKet:'';
+ const dateEl=$('procPaidDate'),oldDate=dateEl.value,dates=[...new Set(p.rows.filter(r=>paidStatus(r)==='SUDAH TANGGAL LUNAS').map(r=>String(r.keterangan||'').trim()).filter(Boolean))].sort((a,b)=>parseInt(a)-parseInt(b)||a.localeCompare(b,'id'));
+ dateEl.innerHTML='<option value="">Semua tanggal lunas</option>'+dates.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+ dateEl.value=dates.includes(oldDate)?oldDate:'';
+ dateEl.style.display=ketEl.value==='SUDAH TANGGAL LUNAS'?'':'none';
+ attachHeaderFilters('#pg-proses table','proses',p.rows,['pilih','no','idpel','koduk','nama','alamat','trp','dy','blnSampai','blnTh','lb','pal','bk','admin','total','cater','rbm','kodePetugas','lbkb','stemp','cek','keterangan','kogol'],()=>{procPage=0;renderProcess()});let a=filteredRows(),size=Number($('procSize').value),start=procPage*size;$('procRows').innerHTML=a.slice(start,start+size).map(r=>`<tr><td><input class="rowpick" type="checkbox" value="${esc(r.idpel)}" ${selectedPaid.includes(r.idpel)?'checked':''}></td><td>${r.no}</td><td>${esc(r.idpel)}</td><td>${esc(r.koduk)}</td><td>${esc(r.nama)}</td><td>${esc(r.alamat)}</td><td>${esc(r.trp)}</td><td>${fmt(r.dy)}</td><td>${esc(r.blnSampai)}</td><td>${esc(r.blnTh)}</td><td>${fmt(r.lb)}</td><td>${fmt(r.pal)}</td><td>${fmt(r.bk)}</td><td>${fmt(r.admin)}</td><td>${fmt(r.total)}</td><td>${esc(r.cater)}</td><td>${esc(r.rbm)}</td><td>${esc(r.kodePetugas)}</td><td>${esc(r.lbkb)}</td><td>${esc(r.stemp)}</td><td><span class="tag ${r.cek==='ADA'?'yes':'no'}">${r.cek||'BELUM DIPERIKSA'}</span></td><td>${paidStatus(r)==='BELUM LUNAS'?'<span class="tag no">BELUM LUNAS</span>':paidStatus(r)==='LUNAS'?'<span class="tag warn">LUNAS</span>':'<span class="tag yes">SUDAH TANGGAL LUNAS · '+esc(r.keterangan)+'</span>'}</td><td>${esc(r.kogol)}</td></tr>`).join('')||'<tr><td colspan="23" class="empty">Belum ada data. Upload DATA AMBIL terlebih dahulu.</td></tr>';$('procPage').textContent=`${a.length?start+1:0}–${Math.min(start+size,a.length)} dari ${fmt(a.length)} baris`;$('procPrev').disabled=procPage===0;$('procNext').disabled=start+size>=a.length;$('procCount').textContent=`${fmt(a.length)} hasil dari ${fmt(p.rows.length)} total baris`+(processDrilldown?' · Filter dari REKAP RBM':''); $('selectPage').checked=false}
+['procPetugas','procRbm','procCek','procKet','procPaidDate','procSize'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='procKet'){$('procPaidDate').style.display=$('procKet').value==='SUDAH TANGGAL LUNAS'?'':'none';if($('procKet').value!=='SUDAH TANGGAL LUNAS')$('procPaidDate').value='';}selectedPaid=[];procPage=0;renderProcess()}));
+$('procSearch').addEventListener('input',()=>{selectedPaid=[];procPage=0;renderProcess()});$('resetProc').onclick=()=>{['procSearch','procPetugas','procRbm','procCek','procKet','procPaidDate'].forEach(id=>$(id).value='');$('procPaidDate').style.display='none';excelFilterState.proses={};processDrilldown=null;selectedPaid=[];procPage=0;renderProcess()};$('procPrev').onclick=()=>{procPage=Math.max(0,procPage-1);renderProcess()};$('procNext').onclick=()=>{procPage++;renderProcess()};$('selectPage').onchange=e=>{const eligible=filteredRows();selectedPaid=e.target.checked?eligible.map(r=>r.idpel):[];document.querySelectorAll('.rowpick').forEach(c=>c.checked=e.target.checked&&selectedPaid.includes(c.value));};
+$('procRows').addEventListener('change',e=>{if(!e.target.classList.contains('rowpick'))return;const id=e.target.value;if(e.target.checked){if(!selectedPaid.includes(id))selectedPaid.push(id)}else selectedPaid=selectedPaid.filter(x=>x!==id);$('selectPage').checked=false;});
+$('markPaid').onclick=()=>{const checked=[...document.querySelectorAll('.rowpick:checked')].map(x=>x.value);const visibleIds=new Set(filteredRows().map(r=>r.idpel));const pool=[...new Set([...selectedPaid,...checked])].filter(id=>visibleIds.has(id));selectedPaid=pool;if(!selectedPaid.length)return alert('Pilih pelanggan dari hasil filter terlebih dahulu.');$('paidDate').value=new Date().toISOString().slice(0,10);$('paidModal').classList.add('show')};
+$('correctPaid').onclick=()=>{const checked=[...document.querySelectorAll('.rowpick:checked')].map(x=>x.value);const visibleIds=new Set(filteredRows().map(r=>r.idpel));const pool=[...new Set([...selectedPaid,...checked])].filter(id=>visibleIds.has(id));selectedPaid=pool.filter(id=>{const r=periodData().rows.find(x=>x.idpel===id);return r&&paidStatus(r)==='SUDAH TANGGAL LUNAS'});if(!selectedPaid.length)return alert('Pilih pelanggan berstatus SUDAH TANGGAL LUNAS terlebih dahulu.');$('correctDate').value=new Date().toISOString().slice(0,10);$('correctModal').classList.add('show')};
+$('cancelCorrection').onclick=()=>$('correctModal').classList.remove('show');
+$('saveCorrection').onclick=async()=>{const d=$('correctDate').value;if(!d)return alert('Pilih tanggal pelunasan yang benar.');const dt=new Date(d+'T12:00:00'),months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'],label=dt.getDate()+' '+months[dt.getMonth()];if(!confirm(`Ubah tanggal pelunasan ${selectedPaid.length} pelanggan menjadi ${label}?`))return;const p=periodData();let changed=0;selectedPaid.forEach(id=>{const r=p.rows.find(x=>x.idpel===id);if(r&&paidStatus(r)==='SUDAH TANGGAL LUNAS'){r.keterangan=label;changed++}});await save();$('correctModal').classList.remove('show');selectedPaid=[];renderProcess();renderRbm();renderTh();refreshDashboard();alert(`${changed} tanggal pelunasan berhasil dikoreksi.`)};$('cancelPaid').onclick=()=>$('paidModal').classList.remove('show');$('savePaid').onclick=async()=>{let d=$('paidDate').value;if(!d)return alert('Pilih tanggal pelunasan.');let dt=new Date(d+'T12:00:00'),months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'],label=dt.getDate()+' '+months[dt.getMonth()],p=periodData();selectedPaid.forEach(id=>{let r=p.rows.find(x=>x.idpel===id);if(r)r.keterangan=label});const count=selectedPaid.length;await save();$('paidModal').classList.remove('show');renderProcess();renderRbm();renderTh();refreshDashboard();alert(`${count} pelanggan ditandai ${label}.`)};
+async function handleCros(ids,source){let p=periodData(),uniq=[...new Set(ids.map(idnorm).filter(Boolean))];if(!uniq.length)throw Error('Tidak ditemukan IDPEL valid.');let set=new Set(uniq),found=0;p.rows.forEach(r=>{r.cek=set.has(r.idpel)?'ADA':'TIDAK';if(r.cek==='ADA')found++});p.cros=uniq;p.history.unshift({date:new Date().toLocaleString('id-ID'),source,count:uniq.length,found});await save();renderCros();renderProcess();renderRbm();renderTh();refreshDashboard();return{count:uniq.length,found}}
+$('uploadCros').onclick=async()=>{let f=$('crosFile').files[0];if(!f)return alert('Pilih file CROS.');try{let {sheet,rows}=await readExcel(f);let keys=rows.length?Object.keys(rows[0]):[],idKey=keys.find(k=>norm(k)==='IDPEL'),values=rows.map(r=>idKey?r[idKey]:r[keys[0]]).filter(v=>String(v??'').trim()!=='');let out=await handleCros(values,f.name+' · '+sheet);$('crosFile').value='';$('crosResult').textContent=`CROS selesai: ${fmt(out.count)} IDPEL unik, ${fmt(out.found)} ditemukan dalam DATA PROSES. Kolom CEK diperbarui.`}catch(e){alert('CROS gagal: '+e.message)}};$('pasteCros').onclick=async()=>{try{let raw=$('crosText').value,ids=raw.split(/[\s,;|]+/);let out=await handleCros(ids,'Tempel manual');$('crosResult').textContent=`CROS selesai: ${fmt(out.count)} IDPEL unik, ${fmt(out.found)} ditemukan dalam DATA PROSES.`;$('crosText').value=''}catch(e){alert(e.message)}};$('clearCros').onclick=()=>$('crosText').value='';$('crosHistoryPrev').onclick=()=>{crosHistoryPage=Math.max(0,crosHistoryPage-1);renderCros()};$('crosHistoryNext').onclick=()=>{crosHistoryPage++;renderCros()};$('clearCrosHistory').onclick=async()=>{if(!confirm('Hapus riwayat upload CROS periode ini? Status CEK saat ini tidak berubah.'))return;periodData().history=[];await save();renderCros()};function renderCros(){let p=periodData(),start=crosHistoryPage*10,items=p.history.slice(start,start+10);$('crosHistory').innerHTML=items.map(h=>`<tr><td>${esc(h.date)}</td><td>${esc(h.source)}</td><td>${fmt(h.count)}</td><td>${fmt(h.found)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Belum ada riwayat CROS.</td></tr>';$('crosHistoryPage').textContent=`${p.history.length?start+1:0}–${Math.min(start+10,p.history.length)} dari ${fmt(p.history.length)} riwayat`;$('crosHistoryPrev').disabled=crosHistoryPage===0;$('crosHistoryNext').disabled=start+10>=p.history.length}
+
+function canonicalPetugas(){
+ const counts=new Map();
+ state.master.forEach(m=>{
+  const code=String(m.kodePetugas||'').trim(),name=String(m.petugas||'').trim();
+  if(!code||!name)return;
+  const k=code+'|'+name;counts.set(k,(counts.get(k)||0)+1);
+ });
+ const best=new Map();
+ counts.forEach((n,k)=>{const [code,name]=k.split('|'),old=best.get(code);if(!old||n>old.n)best.set(code,{name,n})});
+ return best;
+}
+
+function renderRbm(){
+ const p=periodData(),groups=new Map(),canonical=canonicalPetugas();
+ p.rows.filter(r=>r.keterangan==='BELUM LUNAS').forEach(r=>{
+  const code=String(r.kodePetugas||'').trim(),assigned=!!(code||String(r.cater||'').trim());
+  const key=assigned?(code||('NOKODE|'+r.cater)):'NON BILLER';
+  if(!groups.has(key))groups.set(key,{kode:assigned?code:'',nama:assigned?(canonical.get(code)?.name||r.cater||'PETUGAS'):'NON BILLER',counts:{A:0,B:0,C:0,D:0,E:0,F:0,G:0},total:0});
+  const g=groups.get(key);
+  if(assigned){const u=String(r.lbkb||'').toUpperCase();if(g.counts[u]!==undefined)g.counts[u]++}
+  g.total++;
+ });
+ const arr=[...groups.values()].sort((a,b)=>{if(a.nama==='NON BILLER')return 1;if(b.nama==='NON BILLER')return -1;return String(a.kode).localeCompare(String(b.kode),'id',{numeric:true})});
+ const totals={A:0,B:0,C:0,D:0,E:0,F:0,G:0,total:0};
+ arr.forEach(g=>{Object.keys(totals).filter(k=>k!=='total').forEach(k=>totals[k]+=g.counts[k]);totals.total+=g.total});
+ $('rbmPreview').innerHTML=arr.length?`<div class="rbm-full"><div class="tablewrap"><table><thead><tr><th style="width:14%">KODE PETUGAS</th><th style="width:28%">NAMA PETUGAS</th>${'ABCDEFG'.split('').map(x=>`<th>${x}</th>`).join('')}<th>JML</th></tr></thead><tbody>${arr.map(g=>`<tr><td>${esc(g.kode)}</td><td>${esc(g.nama)}</td>${'ABCDEFG'.split('').map(x=>`<td><button class="rbm-click" data-rbm-code="${esc(g.kode)}" data-rbm-group="${x}">${fmt(g.counts[x])}</button></td>`).join('')}<td><button class="rbm-click" data-rbm-code="${esc(g.kode)}" data-rbm-group="ALL">${fmt(g.total)}</button></td></tr>`).join('')}<tr class="total-row"><td colspan="2">TOTAL</td>${'ABCDEFG'.split('').map(x=>`<td>${fmt(totals[x])}</td>`).join('')}<td>${fmt(totals.total)}</td></tr></tbody></table></div></div>`:'Belum ada DATA PROSES.';
+ $('rbmPreview').querySelectorAll('.rbm-click').forEach(btn=>btn.onclick=()=>{const code=btn.dataset.rbmCode,group=btn.dataset.rbmGroup;processDrilldown={code:code||'',lbkb:group==='ALL'?'':group,nonBiller:!code};['procSearch','procPetugas','procRbm','procCek','procKet','procPaidDate'].forEach(id=>$(id).value='');$('procPaidDate').style.display='none';excelFilterState.proses={};procPage=0;showPage('proses');renderProcess();});
+}
+
+function renderTh(){
+ const p=periodData(),box=$('thPreview');
+ if(!p.rows.length){box.innerHTML='Belum ada DATA PROSES pada periode '+esc(state.active)+'.';return}
+ const [yy,mm]=state.active.split('-').map(Number),months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'];
+ const last=new Date(yy,mm,0).getDate(),days=Array.from({length:Math.max(0,last-20)},(_,i)=>i+21);
+ p.dailyTargets=p.dailyTargets||{};p.hiddenThDays=p.hiddenThDays||[];
+ const hidden=new Set(p.hiddenThDays.map(Number)),visibleDays=days.filter(d=>!hidden.has(d)),canonical=canonicalPetugas();
+ const paidInfo=r=>{const m=String(r.keterangan||'').trim().toUpperCase().match(/^(\d{1,2})\s+([A-Z]+)/);if(!m)return null;const d=Number(m[1]);return months.indexOf(m[2])===mm-1&&d>=21&&d<=last?d:null};
+ const groups=new Map(),nonBillerRows=[];
+ p.rows.forEach(r=>{
+  const code=String(r.kodePetugas||'').trim(),assigned=!!(code||String(r.cater||'').trim());
+  if(!assigned){nonBillerRows.push(r);return}
+  const key=code||('NOKODE|'+String(r.cater||'PETUGAS').trim());
+  const name=canonical.get(code)?.name||r.cater||'PETUGAS';
+  if(!groups.has(key))groups.set(key,{kode:code,nama:name,rows:[]});
+  groups.get(key).rows.push(r);
+ });
+ const arr=[...groups.values()].sort((a,b)=>String(a.kode).localeCompare(String(b.kode),'id',{numeric:true})||a.nama.localeCompare(b.nama,'id'));
+ if(nonBillerRows.length)arr.push({kode:'',nama:'NON BILLER',rows:nonBillerRows,isNonBiller:true});
+ const totals={target:0,targetRp:0,paid:0,paidRp:0,remaining:0,day:{}};
+ const drill=(value,code,date='',nonBiller=false)=>`<button type="button" class="th-drill" data-th-code="${esc(code||'')}" data-th-date="${esc(date)}" data-th-nonbiller="${nonBiller?'1':'0'}">${fmt(value)}</button>`;
+ days.forEach(d=>totals.day[d]={target:0,paid:0,rupiah:0});
+ const rows=arr.map(g=>{
+  const key=g.kode+'|'+g.nama,target=g.rows.length,targetRp=g.rows.reduce((n,r)=>n+(Number(r.total)||0),0);
+  const byDay={};days.forEach(d=>byDay[d]={paid:0,rupiah:0});
+  g.rows.forEach(r=>{const d=paidInfo(r);if(d){byDay[d].paid++;byDay[d].rupiah+=Number(r.total)||0}});
+  const paid=Object.values(byDay).reduce((n,x)=>n+x.paid,0),paidRp=Object.values(byDay).reduce((n,x)=>n+x.rupiah,0),remaining=Math.max(0,target-paid);
+  totals.target+=target;totals.targetRp+=targetRp;totals.paid+=paid;totals.paidRp+=paidRp;totals.remaining+=remaining;
+  let cumulative=0,dayCells='';
+  days.forEach((d,di)=>{
+   const leftDays=last-d+1,remainingBefore=Math.max(0,target-cumulative),calculated=leftDays?Math.ceil(remainingBefore/leftDays):0;
+   const dailyKey=key+'|'+d,dayTarget=Number(p.dailyTargets[dailyKey]??calculated),x=byDay[d];cumulative+=x.paid;
+   totals.day[d].target+=dayTarget;totals.day[d].paid+=x.paid;totals.day[d].rupiah+=x.rupiah;
+   if(!hidden.has(d)){const status=x.paid>=dayTarget?'TARGET':'KURANG',cl=di%2?'day-b':'day-a';dayCells+=`<td class="${cl} day-start"><input class="daily-target" type="number" min="0" step="1" value="${dayTarget}" data-daily-key="${esc(dailyKey)}" data-petugas="${esc(key)}" data-day="${d}"></td><td class="${cl}">${drill(x.paid,g.kode,`${d} ${months[mm-1]}`,!!g.isNonBiller)}</td><td class="${cl}">${drill(x.rupiah,g.kode,`${d} ${months[mm-1]}`,!!g.isNonBiller)}</td><td class="${cl} day-end ${status==='TARGET'?'th-ok':'th-low'}"><span class="${status==='TARGET'?'th-ok':'th-low'}">${status}</span></td>`}
+  });
+  const pct=target?Math.min(100,paid/target*100):0,ket=remaining===0?'NIHIL':'BELUM NIHIL';
+  return `<tr class="petugas"><td class="sticky s1">${esc(g.kode)}</td><td class="sticky s2 left">${esc(g.nama)}</td><td class="sticky s3">${drill(target,g.kode,'',!!g.isNonBiller)}</td><td class="sticky s4">${drill(targetRp,g.kode,'',!!g.isNonBiller)}</td><td class="sticky s5">${drill(paid,g.kode,'',!!g.isNonBiller)}</td><td class="sticky s6">${drill(remaining,g.kode,'',!!g.isNonBiller)}</td><td class="sticky s7">${pct.toFixed(1)}%</td><td class="sticky s8 status-cell ${remaining===0?'th-ok':'th-low'}">${ket}</td>${dayCells}</tr>`;
+ });
+ let totalCells='';
+ days.forEach((d,di)=>{if(!hidden.has(d)){const x=totals.day[d],cl=di%2?'day-b':'day-a';totalCells+=`<td class="${cl} day-start">${fmt(x.target)}</td><td class="${cl}">${fmt(x.paid)}</td><td class="${cl}">${fmt(x.rupiah)}</td><td class="${cl} day-end">${x.paid>=x.target?'<span class="th-ok">TARGET</span>':'<span class="th-low">KURANG</span>'}</td>`}});
+ const dayHeads=visibleDays.map((d,i)=>`<th class="th-day-head ${i%2?'day-b':'day-a'} day-start day-end" colspan="4">${d} ${months[mm-1]}</th>`).join('');
+ const subHeads=visibleDays.map((d,i)=>{const cl=i%2?'day-b':'day-a';return `<th class="${cl} day-start">TARGET</th><th class="${cl}">REALISASI</th><th class="${cl}">RUPIAH</th><th class="${cl} day-end">KETERANGAN</th>`}).join('');
+ const checks=days.map(d=>`<label><input type="checkbox" data-th-day="${d}" ${hidden.has(d)?'':'checked'}> ${d} ${months[mm-1]}</label>`).join('');
+ box.innerHTML=`<div class="sub" style="margin:8px 0 6px">Periode ${esc(state.active)} · ${fmt(arr.length)} petugas termasuk NON BILLER · tanggal pengelolaan 21–${last} ${months[mm-1]}. TARGET TOTAL dan RUPIAH TOTAL berasal dari DATA PROSES; TARGET harian dapat disesuaikan.</div><div class="th-controls"><b>Tampilkan tanggal:</b>${checks}<button class="btn" id="thShowAll">Tampilkan semua</button><button class="btn" id="thHideAll">Sembunyikan semua</button></div><div class="th-wrap"><table class="th-table"><thead><tr><th class="sticky s1" rowspan="2">KODE PETUGAS</th><th class="sticky s2" rowspan="2">NAMA PETUGAS</th><th class="sticky s3" rowspan="2">TARGET TOTAL</th><th class="sticky s4" rowspan="2">RUPIAH TOTAL</th><th class="sticky s5" rowspan="2">REALISASI</th><th class="sticky s6" rowspan="2">SISA</th><th class="sticky s7" rowspan="2">%</th><th class="sticky s8" rowspan="2">KETERANGAN</th>${dayHeads}</tr><tr>${subHeads}</tr></thead><tbody>${rows.join('')}<tr class="total-row"><td class="sticky s1" colspan="2">TOTAL</td><td class="sticky s3">${fmt(totals.target)}</td><td class="sticky s4">${fmt(totals.targetRp)}</td><td class="sticky s5">${fmt(totals.paid)}</td><td class="sticky s6">${fmt(totals.remaining)}</td><td class="sticky s7">${totals.target?(totals.paid/totals.target*100).toFixed(1):'0.0'}%</td><td class="sticky s8 status-cell ${totals.remaining===0?'th-ok':'th-low'}">${totals.remaining===0?'NIHIL':'BELUM NIHIL'}</td>${totalCells}</tr></tbody></table></div>`;
+ box.querySelectorAll('[data-th-code]').forEach(btn=>btn.addEventListener('click',()=>{
+  processDrilldown={code:btn.dataset.thCode||'',nonBiller:btn.dataset.thNonbiller==='1',date:btn.dataset.thDate||''};
+  ['procSearch','procPetugas','procRbm','procCek','procKet','procPaidDate'].forEach(id=>{const el=$(id);if(el)el.value=''});
+  $('procPaidDate').style.display='none';excelFilterState.proses={};selectedPaid=[];procPage=0;showPage('proses');renderProcess();
+ }));
+ box.querySelectorAll('[data-daily-key]').forEach(inp=>inp.addEventListener('change',async e=>{const k=e.target.dataset.dailyKey,v=Number(e.target.value);if(!Number.isFinite(v)||v<0){alert('Target harian harus berupa angka 0 atau lebih.');renderTh();return}p.dailyTargets[k]=Math.floor(v);await save();renderTh()}));
+ box.querySelectorAll('[data-th-day]').forEach(inp=>inp.addEventListener('change',async e=>{const d=Number(e.target.dataset.thDay);if(e.target.checked)p.hiddenThDays=p.hiddenThDays.filter(x=>Number(x)!==d);else if(!p.hiddenThDays.includes(d))p.hiddenThDays.push(d);await save();renderTh()}));
+ $('thShowAll').onclick=async()=>{p.hiddenThDays=[];await save();renderTh()};
+ $('thHideAll').onclick=async()=>{p.hiddenThDays=[...days];await save();renderTh()};
+}
+
+function refreshDashboard(){
+ let p=periodData(),rows=p.rows,belum=rows.filter(r=>paidStatus(r)==='BELUM LUNAS'),lunas=rows.filter(r=>paidStatus(r)==='LUNAS'),dated=rows.filter(r=>paidStatus(r)==='SUDAH TANGGAL LUNAS');
+ $('statRows').textContent=fmt(p.ambil.length||rows.length);$('statBelum').textContent=fmt(belum.length);$('statLunasCek').textContent=fmt(lunas.length);$('statLunas').textContent=fmt(dated.length);$('statLunasTotal').textContent=fmt(lunas.length+dated.length);const sumRp=a=>a.reduce((n,r)=>n+(Number(r.total)||0),0);$('statRowsRp').textContent='RP '+fmt(sumRp(rows));$('statBelumRp').textContent='RP '+fmt(sumRp(belum));$('statLunasCekRp').textContent='RP '+fmt(sumRp(lunas));$('statLunasRp').textContent='RP '+fmt(sumRp(dated));$('statLunasTotalRp').textContent='RP '+fmt(sumRp([...lunas,...dated]));
+ const dates=[...new Set(dated.map(r=>String(r.keterangan||'').trim()).filter(Boolean))].sort((a,b)=>{const da=parseInt(a),db=parseInt(b);return da-db||a.localeCompare(b,'id')});
+ const sel=$('dashPaidDate'),prior=sel.value;sel.innerHTML='<option value="">Pilih tanggal pelunasan</option>'+dates.map(d=>`<option value="${esc(d)}">${esc(d)} · ${fmt(dated.filter(r=>String(r.keterangan||'').trim()===d).length)} pelanggan</option>`).join('');sel.value=dates.includes(prior)?prior:'';
+ $('dashNote').textContent=`Periode ${state.active}: ${fmt(rows.length)} baris DATA PROSES, ${fmt(belum.length)} BELUM LUNAS, ${fmt(lunas.length+dated.length)} LUNAS TOTAL (${fmt(lunas.length)} belum ditandai, ${fmt(dated.length)} sudah ditandai).`;$('dbInfo').textContent=`${fmt(state.master.length)} data master · ${fmt(rows.length)} baris periode`;
+}
+
+document.querySelectorAll('.dash-card[data-dash-target]').forEach(card=>card.addEventListener('click',()=>{
+ const target=card.dataset.dashTarget;
+ if(target==='ambil'){showPage('ambil');return}
+ processDrilldown=null;['procSearch','procPetugas','procRbm','procCek','procPaidDate'].forEach(id=>$(id).value='');$('procPaidDate').style.display='none';
+ $('procKet').value=target==='LUNAS TOTAL'?'':target;excelFilterState.proses={};selectedPaid=[];procPage=0;showPage('proses');renderProcess();
+}));
+$('dashPaidDate').addEventListener('change',e=>{
+ const date=e.target.value;if(!date)return;
+ processDrilldown=null;['procSearch','procPetugas','procRbm','procCek'].forEach(id=>$(id).value='');
+ $('procKet').value='SUDAH TANGGAL LUNAS';$('procPaidDate').value=date;$('procPaidDate').style.display='';excelFilterState.proses={};selectedPaid=[];procPage=0;showPage('proses');renderProcess();
+});
+
+function changePeriod(v){if(!v)return;excelFilterState.master={};excelFilterState.ambil={};excelFilterState.proses={};processDrilldown=null;procPage=0;ambilPage=0;masterPage=0;crosHistoryPage=0;state.active=v;periodData();$('period').value=v;$('newPeriod').value=v;$('adminRate').value=periodData().adminRate??4800;$('bkActive').checked=periodData().bkActive!==false;save().then(()=>{refreshDashboard();const active=document.querySelector('.page.active')?.id||'pg-dashboard';if(active==='pg-master')renderMaster();else if(active==='pg-ambil')renderAmbil();else if(active==='pg-proses')renderProcess();else if(active==='pg-cros')renderCros();else if(active==='pg-rbm')renderRbm();else if(active==='pg-th')renderTh()})}
+$('period').onchange=e=>changePeriod(e.target.value);$('switchPeriod').onclick=()=>changePeriod($('newPeriod').value);$('saveAdmin').onclick=async()=>{let p=periodData(),v=Number($('adminRate').value);if(!Number.isFinite(v)||v<0)return alert('ADMIN tidak valid.');p.adminRate=Math.round(v);p.rows.forEach(r=>{r.admin=p.adminRate;r.total=Number(r.pal)+Number(r.bk)+p.adminRate});await save();renderProcess();renderTh();alert('ADMIN periode diperbarui.')};$('bkActive').onchange=async e=>{let p=periodData();p.bkActive=e.target.checked;p.rows.forEach(r=>{r.bk=p.bkActive?Number(r.bkAsli):0;r.total=Number(r.pal)+r.bk+Number(r.admin)});await save();renderProcess();renderTh()};$('deleteAmbil').onclick=async()=>{let p=periodData();if(!p.ambil.length&&!p.rows.length)return alert('Tidak ada DATA AMBIL pada periode ini.');if(!confirm(`Hapus ${fmt(p.ambil.length)} DATA AMBIL dan ${fmt(p.rows.length)} baris DATA PROSES periode ${state.active}? DATA MASTER, data CROS/riwayat CROS, serta pengaturan ADMIN/BK tetap disimpan. Penandaan lunas pada DATA PROSES ikut terhapus. Lanjutkan hanya setelah backup.`))return;p.ambil=[];p.rows=[];await save();ambilPage=0;renderAmbil();refreshDashboard();renderProcess();renderRbm();alert('DATA AMBIL dan DATA PROSES periode aktif telah dihapus. DATA MASTER dan CROS tetap tersimpan.')};$('deletePeriod').onclick=async()=>{if(!confirm('Hapus semua data periode '+state.active+'?'))return;delete state.periods[state.active];state.active=Object.keys(state.periods).sort().at(-1)||new Date().toISOString().slice(0,7);periodData();await save();changePeriod(state.active);alert('Periode dihapus.')};$('backupAll').onclick=()=>{let blob=new Blob([JSON.stringify({app:'MONITORING TAGIHAN',version:2,created:new Date().toISOString(),state})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BACKUP_MONITORING_TAGIHAN_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let b=JSON.parse(await f.text());if(!b.state||!Array.isArray(b.state.master)||!b.state.periods)throw Error('Struktur backup tidak sesuai.');if(!confirm('Restore mengganti database lokal saat ini. Lanjutkan?'))return;state=b.state;await save();changePeriod(state.active||new Date().toISOString().slice(0,7));alert('Restore berhasil.')}catch(err){alert('Restore gagal: '+err.message)}e.target.value=''};
+const appEl=$('app'),sideEl=document.querySelector('.sidebar'),sideBtn=$('toggleSide');let sidePinned=true;function setSideLabel(){const closed=appEl.classList.contains('sidebar-collapsed')&&!appEl.classList.contains('sidebar-peek');sideBtn.textContent=closed?'›':'‹';sideBtn.title=closed?'Arahkan kursor ke tepi kiri atau klik untuk membuka menu':'Klik untuk menyembunyikan menu';sideBtn.setAttribute('aria-label',sideBtn.title)}sideBtn.onclick=()=>{if(appEl.classList.contains('sidebar-collapsed')){sidePinned=true;appEl.classList.remove('sidebar-collapsed','sidebar-peek')}else{sidePinned=false;appEl.classList.add('sidebar-collapsed');appEl.classList.remove('sidebar-peek')}setSideLabel()};document.addEventListener('pointermove',e=>{if(!appEl.classList.contains('sidebar-collapsed')||sidePinned)return;const width=sideEl.getBoundingClientRect().width;if(e.clientX<=10){appEl.classList.add('sidebar-peek')}else if(e.clientX>width+8){appEl.classList.remove('sidebar-peek')}setSideLabel()},{passive:true});sideEl.addEventListener('pointerleave',e=>{if(appEl.classList.contains('sidebar-collapsed')&&!sidePinned&&e.clientX>sideEl.getBoundingClientRect().width+8){appEl.classList.remove('sidebar-peek');setSideLabel()}});setSideLabel();document.addEventListener('DOMContentLoaded',async()=>{nav();db=await openDB();let s=await load();if(s)state=s;state.active=state.active||new Date().toISOString().slice(0,7);periodData();$('period').value=state.active;$('newPeriod').value=state.active;$('adminRate').value=periodData().adminRate??4800;$('bkActive').checked=periodData().bkActive!==false;ensureProcessOrder(periodData().rows);refreshDashboard();});
+</script></body></html>
