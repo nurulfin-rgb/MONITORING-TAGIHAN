@@ -179,6 +179,10 @@ function renderExcelFilters(containerId,page,rows,fields,rerender){const host=$(
 const headerFilterCache=new WeakMap();
 function attachHeaderFilters(tableSelector,page,rows,keys,rerender){
  const table=document.querySelector(tableSelector); if(!table)return;
+ // Perbarui daftar pilihan dari seluruh data terbaru setiap render/perubahan periode.
+ // Hapus dropdown lama agar nilai tanggal terbaru (mis. 23–25 NOP) tidak tertinggal dari cache awal.
+ table.querySelectorAll('thead .th-filter').forEach(el=>el.remove());
+ headerFilterCache.delete(table);
  if(!headerFilterCache.has(table)){
    const obj={};
    keys.filter(Boolean).forEach(key=>obj[key]=[...new Set(rows.map(r=>headerFilterValue(page,r,key)))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})));
