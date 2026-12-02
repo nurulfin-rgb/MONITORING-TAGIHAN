@@ -209,12 +209,26 @@ function attachHeaderFilters(tableSelector,page,rows,keys,rerender){
      const vals=cachedByKey[key]||[];
      const selected=excelFilterState[page][key];
      menu.innerHTML=`<input type="search" placeholder="Cari pilihan..."><div class="filter-actions"><button type="button" data-all>Pilih semua</button><button type="button" data-none>Kosongkan</button></div>${vals.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${selected===undefined||selected.includes(v)?'checked':''}>${esc(v||'(Kosong)')}</label>`).join('')}`;
-     menu.querySelector('input[type=search]').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('id');menu.querySelectorAll('label').forEach(l=>{l.hidden=!l.textContent.toLocaleLowerCase('id').includes(q)});});
+     const searchBox=menu.querySelector('input[type=search]');
+     searchBox.addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('id');menu.querySelectorAll('label').forEach(l=>{l.hidden=!l.textContent.toLocaleLowerCase('id').includes(q)});});
      function apply(){
        const checks=[...menu.querySelectorAll('input[type=checkbox]')],chosen=checks.filter(c=>c.checked).map(c=>c.value);
        excelFilterState[page][key]=chosen.length===checks.length?undefined:chosen;
        syncChecks();rerender();
      }
+     // Enter menerapkan nilai yang cocok dengan teks pencarian sebagai filter kolom.
+     searchBox.addEventListener('keydown',e=>{
+       if(e.key!=='Enter')return;
+       e.preventDefault();
+       const q=searchBox.value.trim().toLocaleLowerCase('id');
+       if(!q)return;
+       const labels=[...menu.querySelectorAll('label')];
+       const matches=labels.filter(l=>l.textContent.toLocaleLowerCase('id').includes(q));
+       if(!matches.length){alert('Tidak ada pilihan yang cocok dengan pencarian.');return;}
+       menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+       matches.forEach(l=>{const c=l.querySelector('input[type=checkbox]');if(c)c.checked=true;});
+       apply();
+     });
      menu.querySelectorAll('input[type=checkbox]').forEach(c=>c.addEventListener('change',apply));
      menu.querySelector('[data-all]').onclick=()=>{
        // Pilih semua nilai pada kolom, termasuk yang sedang tersembunyi oleh pencarian.
@@ -223,10 +237,9 @@ function attachHeaderFilters(tableSelector,page,rows,keys,rerender){
        rerender();
      };
      menu.querySelector('[data-none]').onclick=()=>{
-       // Kosongkan semua nilai pada kolom; hasil tabel menjadi kosong sampai dipilih lagi.
+       // Hanya kosongkan centang sementara. Filter yang sedang diterapkan ke tabel tidak berubah.
        menu.querySelectorAll('input[type=checkbox]').forEach(c=>{c.checked=false});
-       excelFilterState[page][key]=[];
-       rerender();
+       menu.dataset.draftEmpty='1';
      };
    }
    wrap.addEventListener('toggle',()=>{if(wrap.open)build()});
