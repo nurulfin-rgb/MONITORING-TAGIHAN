@@ -131,6 +131,15 @@ th .th-filter .excel-filter-menu label {display:flex;align-items:center;gap:6px;
 .progress-table th,.progress-table td{text-align:center!important;vertical-align:middle}.progress-table tbody tr:nth-child(odd) td{background:#e8f2ea}.progress-table tbody tr:nth-child(even) td{background:#f1f4f8}.progress-table tbody tr:hover td{background:#d9eaff}.progress-table tbody tr{cursor:pointer}.progress-table th{background:#e5edf5}.progress-table td{font-weight:600}.progress-table td .btn{min-width:34px}.rank-one{color:#13834a;font-weight:900}.progress-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.progress-chart{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.progress-chart h3{font-size:14px;margin:0 0 12px}.progress-bars{display:flex;align-items:end;gap:10px;height:170px;padding:8px 4px 0;border-bottom:1px solid #ccd7e3}.progress-bar-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px}.progress-bar{width:min(34px,75%);background:linear-gradient(180deg,#4d9bd8,#2563a6);border-radius:6px 6px 0 0;min-height:2px}.progress-bar-item small{font-size:10px;color:#64748b;text-align:center}.progress-bar-item b{font-size:10px}.progress-line{width:100%;height:180px}.progress-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.progress-kpi{padding:13px;background:#f1f6fb;border:1px solid #e0e9f2;border-radius:11px;text-align:center}.progress-kpi small{display:block;color:#64748b;font-weight:700}.progress-kpi strong{font-size:24px;display:block;margin-top:4px}.progress-back{margin-bottom:12px}
 @media(max-width:1050px){.progress-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.progress-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-detail-grid{grid-template-columns:1fr}}
+
+/* Detail Pelanggan: NAMA dan ALAMAT rata kiri */
+#pg-pelanggan .progress-table th:nth-child(3),
+#pg-pelanggan .progress-table td:nth-child(3),
+#pg-pelanggan .progress-table th:nth-child(4),
+#pg-pelanggan .progress-table td:nth-child(4) {
+  text-align: left !important;
+}
+
 </style></head><body><div class="app" id="app"><aside class="sidebar"><div class="brand"><b>MONITORING TAGIHAN</b><small>PENGELOLAAN TAGIHAN PLN</small></div><div id="nav"></div><div class="sidefoot">Penyimpanan lokal<br>IndexedDB · Tidak tersinkron antar-PC<br><span id="dbInfo">Memuat database...</span></div></aside><main class="main"><div class="topbar"><button class="toggle" id="toggleSide" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu">«</button><b id="currentTitle">DASHBOARD</b><div class="periodbox"><label>PERIODE AKTIF</label><input type="month" id="period"></div></div><div class="content">
 <section class="page active" id="pg-dashboard"><div class="titlebar"><div><h2>Dashboard</h2><div class="sub">Ringkasan periode yang sedang dipilih</div></div></div><div class="cards"><div class="card dash-card" data-dash-target="ambil"><small>DATA AMBIL</small><strong id="statRows">0</strong><div class="dash-rupiah" id="statRowsRp">RP 0</div></div><div class="card dash-card" data-dash-target="BELUM LUNAS"><small>BELUM LUNAS</small><strong id="statBelum">0</strong><div class="dash-rupiah" id="statBelumRp">RP 0</div></div><div class="card dash-card" data-dash-target="LUNAS TOTAL"><small>LUNAS TOTAL</small><strong id="statLunasTotal">0</strong><div class="dash-rupiah" id="statLunasTotalRp">RP 0</div></div><div class="card dash-card" data-dash-target="LUNAS"><small>LUNAS BELUM DITANDAI</small><strong id="statLunasCek">0</strong><div class="dash-rupiah" id="statLunasCekRp">RP 0</div></div><div class="card dash-card"><small>LUNAS SUDAH DITANDAI</small><strong id="statLunas">0</strong><div class="dash-rupiah" id="statLunasRp">RP 0</div><select id="dashPaidDate" class="field dash-date"><option value="">Pilih tanggal pelunasan</option></select></div></div><div class="panel"><b>Alur pengolahan</b><p class="sub">DATA AMBIL + DATA MASTER → DATA PROSES. CROS berdiri sendiri sebagai alat pencarian IDPEL dan memperbarui kolom CEK. Keputusan pelunasan tetap dilakukan manual melalui kolom KETERANGAN.</p><div class="notice" id="dashNote">Pilih periode, lalu unggah DATA MASTER dan DATA AMBIL.</div></div></section>
 <section class="page" id="pg-master"><div class="titlebar"><div><h2>DATA MASTER</h2><div class="sub">Data global, digunakan bersama oleh semua periode</div></div><span id="masterCount" class="muted">0 baris</span></div><div class="panel"><div class="uploadbox"><b>Upload / ganti DATA MASTER</b><p class="sub">Excel dengan kolom IDPEL, NAMA PETUGAS, RBM, U, KDDK, TARIF, DAYA. Upload ulang mengganti master global.</p><div class="row"><input class="field" type="file" id="masterFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadMaster">Upload DATA MASTER</button></div></div><div class="row"><input class="field" id="masterSearch" placeholder="Cari IDPEL / nama / petugas / RBM" style="min-width:240px;flex:1"><button class="btn" id="clearMasterFilters">Hapus Semua Filter</button><button class="btn danger" id="deleteMaster">Hapus total DATA MASTER</button></div><div id="masterExcelFilters" class="excel-filterbar"></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>IDPEL</th><th>NAMA</th><th>PETUGAS</th><th>RBM</th><th>U</th><th>KDDK</th><th>TARIF</th><th>DAYA</th><th>AKSI</th></tr></thead><tbody id="masterRows"></tbody></table></div><div class="pagination"><span id="masterPage" class="sub"></span><button class="btn" id="masterPrev">‹</button><button class="btn" id="masterNext">›</button><span class="sub">50 baris/halaman</span></div></div></section>
@@ -167,9 +176,31 @@ function exportCurrentPage(page){
   if(!table){alert('Tabel belum tersedia untuk diekspor.');return}
   const wb=XLSX.utils.table_to_book(table,{sheet:page==='rbm'?'REKAP RBM':'REKAP TH'});XLSX.writeFile(wb,name+'_'+state.active+'.xlsx');return;
  }
+ else if(page==='pola'){
+  const table=document.querySelector('#pg-pola table.progress-table');
+  if(!table){alert('Tabel Pola Bayar belum tersedia.');return}
+  const wb=XLSX.utils.table_to_book(table,{sheet:'POLA BAYAR'});
+  XLSX.writeFile(wb,`POLA_BAYAR_${$('polaStart').value}_${$('polaEnd').value}.xlsx`);return;
+ }
+ else if(page==='pelanggan'){
+  const source=window.detailPelangganSource||[],q=String($('detailPelangganSearch').value||'').toLowerCase().trim();
+  const hari=$('detailPelangganHari').value,pet=$('detailPelangganPetugas').value;
+  const data=source.filter(x=>(!hari||x.hari===hari)&&(!pet||String(x.petugas||'')===pet)&&(!q||[x.idpel,x.nama,x.petugas].some(v=>String(v||'').toLowerCase().includes(q))));
+  const out=data.map((x,i)=>({'NO':i+1,'IDPEL':x.idpel,'NAMA':x.nama,'ALAMAT':x.alamat,'TARIF':x.tarif,'DAYA':x.daya,'HARI BACA':x.hari,'PETUGAS (USER PETUGAS)':x.petugas,'PERIODE':x.period,'KOGOL':x.kogol,'TANGGAL BAYAR':x.date}));
+  if(!out.length){alert('Tidak ada detail pelanggan untuk diekspor. Pilih angka pada POLA BAYAR terlebih dahulu.');return}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(out),'DETAIL PELANGGAN');
+  XLSX.writeFile(wb,`DETAIL_PELANGGAN_${new Date().toISOString().slice(0,10)}.xlsx`);return;
+ }
+ else if(page==='raport'){
+  const {keys,result}=raportData();
+  const out=result.map((x,i)=>({'RANGKING':i+1,'PETUGAS':x.code,'PROGRES RATA-RATA':Math.round(x.avg),'TANGGAL PENYELESAIAN RATA-RATA':x.avgDate===null?'':Math.round(x.avgDate)}));
+  if(!out.length){alert('Tidak ada data raport untuk diekspor.');return}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(out),'RAPORT PETUGAS');
+  XLSX.writeFile(wb,`RAPORT_PETUGAS_${keys[0]}_${keys.at(-1)}.xlsx`);return;
+ }
 }
 function ensureExportButton(page){
- const titles={master:'pg-master',ambil:'pg-ambil',proses:'pg-proses',cros:'pg-cros',rbm:'pg-rbm',th:'pg-th'};
+ const titles={master:'pg-master',ambil:'pg-ambil',proses:'pg-proses',cros:'pg-cros',rbm:'pg-rbm',th:'pg-th',pola:'pg-pola',pelanggan:'pg-pelanggan',raport:'pg-raport'};
  const root=document.getElementById(titles[page]);if(!root||root.querySelector('.export-page'))return;
  const btn=document.createElement('button');btn.className='btn green export-page';btn.textContent='Ekspor Excel';btn.type='button';btn.onclick=()=>exportCurrentPage(page);
  const target=root.querySelector('.titlebar')||root;target.appendChild(btn);
@@ -424,7 +455,7 @@ function progressFilters(prefix){let keys=periodRange($(prefix+'Start').value,$(
 function initPola(){['polaStart','polaEnd'].forEach((id,i)=>fillPeriodSelect(id,i?periodKeys().at(-1):periodKeys()[0]));renderPola()}
 function renderPola(){
  let all=progressFilters('pola'),hari=$('polaHari').value,kogol=$('polaKogol').value,pet=$('polaPetugas').value,keys=periodRange($('polaStart').value,$('polaEnd').value),grouped=new Map();
- all.forEach(r=>{let h=String(r.lbkb||'').trim().toUpperCase()||'-',kg=String(r.kogol||'').trim()||'-',day=dateDay(r.keterangan);if(!day||day<21||day>31||paidStatus(r)!=='SUDAH TANGGAL LUNAS'||(kogol&&kg!==kogol)||(hari&&h!==hari))return;let rowHari=hari||'SEMUA',key=rowHari;if(!grouped.has(key))grouped.set(key,{hari:rowHari,kogol:kogol||'SEMUA',counts:Array(11).fill(0),details:Array.from({length:11},()=>[])});let g=grouped.get(key),ix=day-21;g.counts[ix]++;g.details[ix].push({period:r.__period,idpel:r.idpel,nama:r.nama,alamat:r.alamat,tarif:r.trp,daya:r.dy,hari:h,kogol:kg,petugas:r.kodePetugas,date:r.keterangan})});
+ all.forEach(r=>{let h=String(r.lbkb||'').trim().toUpperCase()||'-',kg=String(r.kogol||'').trim()||'-',day=dateDay(r.keterangan);if(!day||day<21||day>31||paidStatus(r)!=='SUDAH TANGGAL LUNAS'||(kogol&&kg!==kogol)||(hari&&h!==hari))return;let rowHari=hari||'SEMUA',key=rowHari;if(!grouped.has(key))grouped.set(key,{hari:rowHari,kogol:kogol||'SEMUA',counts:Array(11).fill(0),details:Array.from({length:11},()=>[])});let g=grouped.get(key),ix=day-21;g.counts[ix]++;g.details[ix].push({period:r.__period,idpel:r.idpel,nama:r.nama,alamat:r.alamat,tarif:r.trp,daya:r.dy,hari:h,kogol:kg,petugas:r.kodePetugas,date:r.keterangan,period:r.__period})});
  let arr=[...grouped.values()].sort((a,b)=>a.hari.localeCompare(b.hari));$('polaHead').innerHTML='<tr><th>NO</th><th>USER PETUGAS</th><th>HARI BACA</th><th>KOGOL</th>'+Array.from({length:11},(_,i)=>`<th>BAYAR ${i+21}</th>`).join('')+'</tr>';
  $('polaRows').innerHTML=arr.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(pet||'SEMUA')}</td><td>${esc(g.hari)}</td><td>${esc(g.kogol)}</td>${g.counts.map((n,j)=>`<td>${n?`<button class="btn" style="padding:3px 7px" data-pola-row="${i}" data-pola-day="${j}">${fmt(n)}</button>`:'0'}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="15" class="empty">Tidak ada data pembayaran bertanggal 21–31 pada filter ini.</td></tr>';
  $('polaInfo').textContent=`${keys.length} periode · ${fmt(all.length)} baris DATA PROSES yang sesuai filter. KOGOL ${kogol||'SEMUA'}${!kogol?' digabung dan ditampilkan sebagai SEMUA per Hari Baca.':''}`;
