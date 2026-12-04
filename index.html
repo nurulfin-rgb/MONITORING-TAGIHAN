@@ -150,7 +150,11 @@ th .th-filter .excel-filter-menu label {display:flex;align-items:center;gap:6px;
 #pg-rekap-pola #rekapPolaDetailRows td:nth-child(3),#pg-rekap-pola #rekapPolaDetailRows td:nth-child(4){text-align:left!important}
 @media(max-width:900px){#pg-rekap-pola .progress-filters{grid-template-columns:repeat(2,minmax(130px,1fr))}}
 
-</style></head><body><div class="app" id="app"><aside class="sidebar"><div class="brand"><b>MONITORING TAGIHAN</b><small>PENGELOLAAN TAGIHAN PLN</small></div><div id="nav"></div><div class="sidefoot">Penyimpanan lokal<br>IndexedDB · Tidak tersinkron antar-PC<br><span id="dbInfo">Memuat database...</span></div></aside><main class="main"><div class="topbar"><button class="toggle" id="toggleSide" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu">«</button><b id="currentTitle">DASHBOARD</b><div class="periodbox"><label>PERIODE AKTIF</label><input type="month" id="period"></div></div><div class="content">
+
+/* Tampilkan seluruh baris rekap sampai TOTAL tanpa scroll internal */
+#pg-rekap-pola .rekap-pola-full-table{max-height:none!important;height:auto!important;overflow:visible!important}
+#pg-rekap-pola .rekap-pola-full-table table{width:100%}
+\n</style></head><body><div class="app" id="app"><aside class="sidebar"><div class="brand"><b>MONITORING TAGIHAN</b><small>PENGELOLAAN TAGIHAN PLN</small></div><div id="nav"></div><div class="sidefoot">Penyimpanan lokal<br>IndexedDB · Tidak tersinkron antar-PC<br><span id="dbInfo">Memuat database...</span></div></aside><main class="main"><div class="topbar"><button class="toggle" id="toggleSide" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu">«</button><b id="currentTitle">DASHBOARD</b><div class="periodbox"><label>PERIODE AKTIF</label><input type="month" id="period"></div></div><div class="content">
 <section class="page active" id="pg-dashboard"><div class="titlebar"><div><h2>Dashboard</h2><div class="sub">Ringkasan periode yang sedang dipilih</div></div></div><div class="cards"><div class="card dash-card" data-dash-target="ambil"><small>DATA AMBIL</small><strong id="statRows">0</strong><div class="dash-rupiah" id="statRowsRp">RP 0</div></div><div class="card dash-card" data-dash-target="BELUM LUNAS"><small>BELUM LUNAS</small><strong id="statBelum">0</strong><div class="dash-rupiah" id="statBelumRp">RP 0</div></div><div class="card dash-card" data-dash-target="LUNAS TOTAL"><small>LUNAS TOTAL</small><strong id="statLunasTotal">0</strong><div class="dash-rupiah" id="statLunasTotalRp">RP 0</div></div><div class="card dash-card" data-dash-target="LUNAS"><small>LUNAS BELUM DITANDAI</small><strong id="statLunasCek">0</strong><div class="dash-rupiah" id="statLunasCekRp">RP 0</div></div><div class="card dash-card"><small>LUNAS SUDAH DITANDAI</small><strong id="statLunas">0</strong><div class="dash-rupiah" id="statLunasRp">RP 0</div><select id="dashPaidDate" class="field dash-date"><option value="">Pilih tanggal pelunasan</option></select></div></div><div class="panel"><b>Alur pengolahan</b><p class="sub">DATA AMBIL + DATA MASTER → DATA PROSES. CROS berdiri sendiri sebagai alat pencarian IDPEL dan memperbarui kolom CEK. Keputusan pelunasan tetap dilakukan manual melalui kolom KETERANGAN.</p><div class="notice" id="dashNote">Pilih periode, lalu unggah DATA MASTER dan DATA AMBIL.</div></div></section>
 <section class="page" id="pg-master"><div class="titlebar"><div><h2>DATA MASTER</h2><div class="sub">Data global, digunakan bersama oleh semua periode</div></div><span id="masterCount" class="muted">0 baris</span></div><div class="panel"><div class="uploadbox"><b>Upload / ganti DATA MASTER</b><p class="sub">Excel dengan kolom IDPEL, NAMA PETUGAS, RBM, U, KDDK, TARIF, DAYA. Upload ulang mengganti master global.</p><div class="row"><input class="field" type="file" id="masterFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadMaster">Upload DATA MASTER</button></div></div><div class="row"><input class="field" id="masterSearch" placeholder="Cari IDPEL / nama / petugas / RBM" style="min-width:240px;flex:1"><button class="btn" id="clearMasterFilters">Hapus Semua Filter</button><button class="btn danger" id="deleteMaster">Hapus total DATA MASTER</button></div><div id="masterExcelFilters" class="excel-filterbar"></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>IDPEL</th><th>NAMA</th><th>PETUGAS</th><th>RBM</th><th>U</th><th>KDDK</th><th>TARIF</th><th>DAYA</th><th>AKSI</th></tr></thead><tbody id="masterRows"></tbody></table></div><div class="pagination"><span id="masterPage" class="sub"></span><button class="btn" id="masterPrev">‹</button><button class="btn" id="masterNext">›</button><span class="sub">50 baris/halaman</span></div></div></section>
 <section class="page" id="pg-ambil"><div class="titlebar"><div><h2>DATA AMBIL</h2><div class="sub">Data dasar pelanggan dan tagihan untuk periode aktif</div></div></div><div class="panel"><div class="uploadbox"><b>Upload DATA AMBIL</b><p class="sub">Membaca sheet pertama; kolom IDPEL, NAMA, TARIF, DAYA, ALAMAT, LEMBAR, RPTAG, RPBK.</p><div class="row"><input class="field" type="file" id="ambilFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadAmbil">Proses DATA AMBIL</button></div></div><div class="row" style="justify-content:space-between"><div class="notice warning" style="flex:1">Upload ulang mengganti DATA AMBIL periode aktif. KETERANGAN pelunasan untuk IDPEL yang sama dipertahankan.</div><button class="btn danger" id="deleteAmbil">Hapus total DATA AMBIL</button></div><div id="ambilSummary" class="sub"></div></div><div class="panel"><div class="row"><input class="field" id="ambilSearch" placeholder="Cari IDPEL / nama / alamat" style="flex:1;min-width:220px"><button class="btn" id="clearAmbilFilters">Hapus Semua Filter</button><span id="ambilCount" class="sub"></span></div><div id="ambilExcelFilters" class="excel-filterbar"></div><div class="tablewrap"><table><thead><tr><th>NO</th><th>IDPEL</th><th>KODUK</th><th>NAMA</th><th>ALAMAT</th><th>TARIF</th><th>DAYA</th><th>KOGOL</th><th>LEMBAR</th><th>RPTAG</th><th>RPBK</th></tr></thead><tbody id="ambilRows"></tbody></table></div><div class="pagination"><span id="ambilPage" class="sub"></span><button class="btn" id="ambilPrev">‹</button><button class="btn" id="ambilNext">›</button><select class="field" id="ambilSize"><option selected>10</option><option>25</option><option>50</option></select></div></div></section>
@@ -163,16 +167,16 @@ th .th-filter .excel-filter-menu label {display:flex;align-items:center;gap:6px;
 <section class="page" id="pg-pelanggan"><div class="titlebar"><div><h2>DETAIL PELANGGAN</h2><div class="sub">Daftar pelanggan yang membentuk angka pada tabel Pola Bayar</div></div></div><div class="panel"><div class="row"><input class="field" id="detailPelangganSearch" placeholder="Cari IDPEL / NAMA / PETUGAS" style="flex:1;min-width:220px"><select class="field" id="detailPelangganHari"><option value="">SEMUA HARI BACA</option></select><select class="field" id="detailPelangganPetugas"><option value="">SEMUA PETUGAS</option></select><button class="btn" id="detailPelangganReset">Reset Filter</button></div><div class="notice" id="detailPelangganInfo">Pilih angka pada menu POLA BAYAR untuk melihat pelanggan penyusunnya.</div></div><div class="panel"><div class="tablewrap"><table class="progress-table"><thead><tr><th>NO</th><th>IDPEL</th><th>NAMA</th><th>ALAMAT</th><th>TARIF</th><th>DAYA</th><th>HARI BACA</th><th>PETUGAS (USER PETUGAS)</th></tr></thead><tbody id="detailPelangganRows"></tbody></table></div></div></section><section class="page" id="pg-rekap-pola">
 <div class="titlebar"><div><h2>REKAP POLA BAYAR</h2><div class="sub">Rekap jumlah pembayaran berdasarkan petugas, Hari Baca, dan rentang tanggal bayar</div></div></div>
 <div class="panel">
- <div class="progress-filters" style="grid-template-columns:repeat(4,minmax(150px,1fr))">
+ <div class="progress-filters" style="grid-template-columns:repeat(5,minmax(150px,1fr))">
   <div><label>PERIODE AWAL</label><select class="field" id="rekapPolaStart"></select></div>
   <div><label>PERIODE AKHIR</label><select class="field" id="rekapPolaEnd"></select></div>
   <div><label>TANGGAL BAYAR AWAL</label><select class="field" id="rekapPolaDayStart"></select></div>
-  <div><label>TANGGAL BAYAR AKHIR</label><select class="field" id="rekapPolaDayEnd"></select></div>
+  <div><label>TANGGAL BAYAR AKHIR</label><select class="field" id="rekapPolaDayEnd"></select></div><div><label>TAMPILKAN NON BILLER</label><select class="field" id="rekapPolaNonBiller"><option value="YA">YA</option><option value="TIDAK">TIDAK</option></select></div>
  </div>
  <div class="notice" id="rekapPolaInfo">Pilih periode dan rentang tanggal bayar untuk melihat rekap.</div>
 </div>
 <div class="panel">
- <div class="tablewrap" style="max-height:52vh">
+ <div class="tablewrap rekap-pola-full-table">
   <table class="progress-table rekap-pola-table"><thead id="rekapPolaHead"></thead><tbody id="rekapPolaRows"></tbody></table>
  </div>
 </div>
@@ -487,6 +491,13 @@ $('dashPaidDate').addEventListener('change',e=>{
 const monthNames=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'];
 function periodKeys(){return Object.keys(state.periods||{}).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort()}
 function periodLabel(k){let [y,m]=k.split('-').map(Number);return monthNames[m-1]+' '+y}
+function polaBayarSourceRows(keys,dayStart=21,dayEnd=31){
+ let lo=Math.min(Number(dayStart),Number(dayEnd)),hi=Math.max(Number(dayStart),Number(dayEnd));
+ return rowsForPeriods(keys).filter(r=>{
+  let d=dateDay(r.keterangan);
+  return d!==null&&d>=lo&&d<=hi&&paidStatus(r)==='SUDAH TANGGAL LUNAS';
+ });
+}
 function dateDay(v){let s=String(v||'').trim();let iso=s.match(/^\d{4}[-/](\d{1,2})[-/](\d{1,2})$/);if(iso)return Number(iso[2]);let dmy=s.match(/^(\d{1,2})[-/]\d{1,2}[-/]\d{2,4}$/);if(dmy)return Number(dmy[1]);let m=s.match(/^(\d{1,2})\s*([A-Z]{3})?/i);return m?Number(m[1]):null}
 function periodRange(a,b){let keys=periodKeys();if(!keys.length)return[];let lo=a||keys[0],hi=b||keys[keys.length-1];if(lo>hi)[lo,hi]=[hi,lo];return keys.filter(k=>k>=lo&&k<=hi)}
 function fillPeriodSelect(id,chosen){let el=$(id),keys=periodKeys(),v=chosen||el.value;el.innerHTML=keys.map(k=>`<option value="${k}">${periodLabel(k)}</option>`).join('')||'<option value="">Belum ada periode</option>';el.value=keys.includes(v)?v:(keys[0]||'')}
@@ -496,7 +507,13 @@ function setOptions(id,values,label='SEMUA'){let el=$(id),old=el.value;el.innerH
 function progressFilters(prefix){let keys=periodRange($(prefix+'Start').value,$(prefix+'End').value),rows=rowsForPeriods(keys);setOptions(prefix+'Petugas',petugasOptions(rows));setOptions(prefix+'Hari',[...new Set(rows.map(r=>String(r.lbkb||'').trim().toUpperCase()).filter(Boolean))].sort());setOptions(prefix+'Kogol',[...new Set(rows.map(r=>String(r.kogol||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})));setOptions(prefix+'Daya',[...new Set(rows.map(r=>String(r.dy||'').trim()).filter(Boolean))].sort((a,b)=>Number(a)-Number(b)));return rows.filter(r=>(!$(prefix+'Petugas').value||String(r.kodePetugas||'').trim()===$(prefix+'Petugas').value)&&(!$(prefix+'Hari').value||String(r.lbkb||'').trim().toUpperCase()===$(prefix+'Hari').value)&&(!$(prefix+'Kogol').value||String(r.kogol||'').trim()===$(prefix+'Kogol').value)&&(!$(prefix+'Daya').value||String(r.dy||'').trim()===$(prefix+'Daya').value))}
 function initPola(){['polaStart','polaEnd'].forEach((id,i)=>fillPeriodSelect(id,i?periodKeys().at(-1):periodKeys()[0]));renderPola()}
 function renderPola(){
- let all=progressFilters('pola'),hari=$('polaHari').value,kogol=$('polaKogol').value,pet=$('polaPetugas').value,keys=periodRange($('polaStart').value,$('polaEnd').value),grouped=new Map();
+ progressFilters('pola'); // refresh dropdown options from the selected periods
+ let keys=periodRange($('polaStart').value,$('polaEnd').value),all=polaBayarSourceRows(keys,21,31).filter(r=>
+  (!$('polaPetugas').value||String(r.kodePetugas||'').trim()===$('polaPetugas').value)&&
+  (!$('polaHari').value||String(r.lbkb||'').trim().toUpperCase()===$('polaHari').value)&&
+  (!$('polaKogol').value||String(r.kogol||'').trim()===$('polaKogol').value)&&
+  (!$('polaDaya').value||String(r.dy||'').trim()===$('polaDaya').value)
+ ),hari=$('polaHari').value,kogol=$('polaKogol').value,pet=$('polaPetugas').value,grouped=new Map();
  all.forEach(r=>{let h=String(r.lbkb||'').trim().toUpperCase()||'-',kg=String(r.kogol||'').trim()||'-',day=dateDay(r.keterangan);if(!day||day<21||day>31||paidStatus(r)!=='SUDAH TANGGAL LUNAS'||(kogol&&kg!==kogol)||(hari&&h!==hari))return;let rowHari=hari||'SEMUA',key=rowHari;if(!grouped.has(key))grouped.set(key,{hari:rowHari,kogol:kogol||'SEMUA',counts:Array(11).fill(0),details:Array.from({length:11},()=>[])});let g=grouped.get(key),ix=day-21;g.counts[ix]++;g.details[ix].push({period:r.__period,idpel:r.idpel,nama:r.nama,alamat:r.alamat,tarif:r.trp,daya:r.dy,hari:h,kogol:kg,petugas:r.kodePetugas,date:r.keterangan,period:r.__period})});
  let arr=[...grouped.values()].sort((a,b)=>a.hari.localeCompare(b.hari));$('polaHead').innerHTML='<tr><th>NO</th><th>USER PETUGAS</th><th>HARI BACA</th><th>KOGOL</th>'+Array.from({length:11},(_,i)=>`<th>BAYAR ${i+21}</th>`).join('')+'</tr>';
  $('polaRows').innerHTML=arr.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(pet||'SEMUA')}</td><td>${esc(g.hari)}</td><td>${esc(g.kogol)}</td>${g.counts.map((n,j)=>`<td>${n?`<button class="btn" style="padding:3px 7px" data-pola-row="${i}" data-pola-day="${j}">${fmt(n)}</button>`:'0'}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="15" class="empty">Tidak ada data pembayaran bertanggal 21–31 pada filter ini.</td></tr>';
@@ -509,21 +526,25 @@ function renderDetailPelanggan(){let source=window.detailPelangganSource||[],ctx
 function rekapPolaData(){
  let start=$('rekapPolaStart').value,end=$('rekapPolaEnd').value,keys=periodRange(start,end);
  let dayStart=Number($('rekapPolaDayStart').value||21),dayEnd=Number($('rekapPolaDayEnd').value||31);
- let lo=Math.min(dayStart,dayEnd),hi=Math.max(dayStart,dayEnd),rows=rowsForPeriods(keys);
- let groups=new Map();
+ let lo=Math.min(dayStart,dayEnd),hi=Math.max(dayStart,dayEnd),includeNonBiller=$('rekapPolaNonBiller')?.value!=='TIDAK';
+ let rows=polaBayarSourceRows(keys,lo,hi),groups=new Map();
  rows.forEach(r=>{
-  let d=dateDay(r.keterangan),h=String(r.lbkb||'').trim().toUpperCase(),code=String(r.kodePetugas||'').trim();
-  if(!d||d<lo||d>hi||paidStatus(r)!=='SUDAH TANGGAL LUNAS')return;
+  let h=String(r.lbkb||'').trim().toUpperCase(),code=String(r.kodePetugas||'').trim();
   let nonBiller=!code&&Number(r.dy)>33000;
-  let key=nonBiller?'__NON_BILLER__':(code||'__TANPA_PETUGAS__');
-  let groupName=nonBiller?'NON BILLER':(r.cater||'');
-  if(!groups.has(key))groups.set(key,{code:nonBiller?'NON BILLER':(code||'TIDAK ADA PETUGAS'),name:groupName,counts:{A:0,B:0,C:0,D:0,E:0,F:0,G:0},total:0,details:{A:[],B:[],C:[],D:[],E:[],F:[],G:[],ALL:[]}});
+  if(nonBiller&&!includeNonBiller)return;
+  // Do not discard eligible paid rows just because the officer or Hari Baca field is blank.
+  let key=nonBiller?'__NON_BILLER__':(code||'__NO_OFFICER__');
+  let groupCode=nonBiller?'NON BILLER':(code||'TIDAK ADA PETUGAS');
+  let groupName=nonBiller?'NON BILLER':(r.cater||groupCode);
+  if(!groups.has(key))groups.set(key,{code:groupCode,name:groupName,counts:{A:0,B:0,C:0,D:0,E:0,F:0,G:0},total:0,details:{A:[],B:[],C:[],D:[],E:[],F:[],G:[],ALL:[]},other:0});
   let g=groups.get(key),cat='ABCDEFG'.includes(h)?h:'';
-  if(cat){g.counts[cat]++;g.total++;g.details[cat].push(r)}
+  g.total++;
+  if(cat){g.counts[cat]++;g.details[cat].push(r)}else g.other++;
   g.details.ALL.push(r);
  });
- let result=[...groups.values()].sort((a,b)=>a.code==='NON BILLER'?1:b.code==='NON BILLER'?-1:a.code.localeCompare(b.code,'id',{numeric:true}));
- return{result,keys,dayStart:lo,dayEnd:hi,rows};
+ let result=[...groups.values()].filter(g=>g.code!=='TIDAK ADA PETUGAS').sort((a,b)=>a.code==='NON BILLER'?1:b.code==='NON BILLER'?-1:a.code.localeCompare(b.code,'id',{numeric:true}));
+ let totalIncluded=rows.filter(r=>includeNonBiller||!( !String(r.kodePetugas||'').trim()&&Number(r.dy)>33000)).length;
+ return{result,keys,dayStart:lo,dayEnd:hi,rows,totalIncluded,includeNonBiller};
 }
 let rekapPolaDetailSource=[],rekapPolaDetailPage=0;
 function renderRekapPola(){
@@ -535,7 +556,7 @@ function renderRekapPola(){
  let body=result.map((g,i)=>`<tr><td>${esc(g.code)}</td><td style="text-align:left!important">${esc(g.name||g.code)}</td>${'ABCDEFG'.split('').map(k=>`<td>${g.counts[k]?`<button class="rekap-pola-click" data-rekap-code="${esc(g.code)}" data-rekap-group="${k}">${fmt(g.counts[k])}</button>`:'-'}</td>`).join('')}<td><button class="rekap-pola-click total" data-rekap-code="${esc(g.code)}" data-rekap-group="ALL">${fmt(g.total)}</button></td></tr>`).join('');
  body+=`<tr class="total-row"><td colspan="2">TOTAL</td>${'ABCDEFG'.split('').map(k=>`<td>${fmt(totals[k])}</td>`).join('')}<td>${fmt(totals.total)}</td></tr>`;
  $('rekapPolaRows').innerHTML=body||'<tr><td colspan="10" class="empty">Tidak ada data pembayaran pada rentang ini.</td></tr>';
- $('rekapPolaInfo').textContent=`${keys.length} periode · tanggal bayar ${dayStart}–${dayEnd} · ${fmt(totals.total)} transaksi terhitung. Angka dapat diklik untuk melihat detail pelanggan.`;
+ $('rekapPolaInfo').textContent=`${keys.length} periode · tanggal bayar ${dayStart}–${dayEnd} · NON BILLER ${$('rekapPolaNonBiller').value} · ${fmt(totals.total)} transaksi terhitung. JML mencakup pembayaran yang tidak memiliki kode Hari Baca A–G.`;
  $('rekapPolaRows').querySelectorAll('[data-rekap-code]').forEach(btn=>btn.onclick=()=>{
   let g=result.find(x=>x.code===btn.dataset.rekapCode),group=btn.dataset.rekapGroup;
   rekapPolaDetailSource=g?(group==='ALL'?g.details.ALL:g.details[group]):[];
@@ -557,7 +578,7 @@ function initRekapPola(){
  ['rekapPolaStart','rekapPolaEnd'].forEach((id,i)=>fillPeriodSelect(id,i?periodKeys().at(-1):periodKeys()[0]));
  const opts=Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}">${n}</option>`).join('');
  if(!$('rekapPolaDayStart').dataset.ready){$('rekapPolaDayStart').innerHTML=opts;$('rekapPolaDayEnd').innerHTML=opts;$('rekapPolaDayStart').value='21';$('rekapPolaDayEnd').value='31';$('rekapPolaDayStart').dataset.ready='1';
-  ['rekapPolaStart','rekapPolaEnd','rekapPolaDayStart','rekapPolaDayEnd'].forEach(id=>$(id).addEventListener('change',renderRekapPola));
+  ['rekapPolaStart','rekapPolaEnd','rekapPolaDayStart','rekapPolaDayEnd','rekapPolaNonBiller'].forEach(id=>$(id).addEventListener('change',renderRekapPola));
   $('rekapPolaDetailSearch').addEventListener('input',()=>{rekapPolaDetailPage=0;renderRekapPolaDetail()});
   $('rekapPolaPageSize').addEventListener('change',()=>{rekapPolaDetailPage=0;renderRekapPolaDetail()});
   $('rekapPolaPrev').onclick=()=>{rekapPolaDetailPage--;renderRekapPolaDetail()};
