@@ -155,7 +155,48 @@ th .th-filter .excel-filter-menu label {display:flex;align-items:center;gap:6px;
 /* Tampilkan seluruh baris rekap sampai TOTAL tanpa scroll internal */
 #pg-rekap-pola .rekap-pola-full-table{max-height:none!important;height:auto!important;overflow:visible!important}
 #pg-rekap-pola .rekap-pola-full-table table{width:100%}
-\n</style></head><body><div class="app" id="app"><aside class="sidebar"><div class="brand"><b>MONITORING TAGIHAN</b><small>PENGELOLAAN TAGIHAN PLN</small></div><div id="nav"></div><div class="sidefoot">Penyimpanan lokal<br>IndexedDB · Tidak tersinkron antar-PC<br><span id="dbInfo">Memuat database...</span></div></aside><main class="main"><div class="topbar"><button class="toggle" id="toggleSide" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu">«</button><b id="currentTitle">DASHBOARD</b><div class="periodbox"><label>PERIODE AKTIF</label><input type="month" id="period"></div></div><div class="content">
+\n
+/* TARGET HARIAN: compact one-screen roster */
+#pg-target-harian .target-harian-table{
+  table-layout:fixed;
+  width:100%;
+  white-space:normal;
+  font-size:11px;
+}
+#pg-target-harian .target-harian-table th,
+#pg-target-harian .target-harian-table td{
+  padding:4px 6px!important;
+  height:27px;
+  line-height:1.15;
+  text-align:center!important;
+  vertical-align:middle;
+  border-right:1px solid #b9c7d5!important;
+  border-bottom:1px solid #b9c7d5!important;
+}
+#pg-target-harian .target-harian-table th{
+  background:#e3ebf3;
+  border-top:1px solid #b9c7d5;
+  font-size:10px;
+}
+#pg-target-harian .target-harian-table th:nth-child(1),
+#pg-target-harian .target-harian-table td:nth-child(1){width:6%}
+#pg-target-harian .target-harian-table th:nth-child(2),
+#pg-target-harian .target-harian-table td:nth-child(2){width:19%}
+#pg-target-harian .target-harian-table th:nth-child(3),
+#pg-target-harian .target-harian-table td:nth-child(3){width:45%}
+#pg-target-harian .target-harian-table th:nth-child(4),
+#pg-target-harian .target-harian-table td:nth-child(4){width:30%}
+#pg-target-harian .target-harian-table td:nth-child(3){text-align:left!important}
+#pg-target-harian .target-harian-table tbody tr{height:27px}
+#pg-target-harian .target-harian-table .target-total-row td{
+  background:#fff3a6!important;font-weight:800;border-top:2px solid #9b8c3d!important
+}
+#pg-target-harian .target-harian-table tbody tr:hover td{background:#d9eaff}
+#pg-target-harian .target-harian-table .target-nonbiller td{font-style:italic}
+#pg-target-harian .tablewrap{overflow:visible}
+#pg-target-harian .panel{padding:12px}
+
+</style></head><body><div class="app" id="app"><aside class="sidebar"><div class="brand"><b>MONITORING TAGIHAN</b><small>PENGELOLAAN TAGIHAN PLN</small></div><div id="nav"></div><div class="sidefoot">Penyimpanan lokal<br>IndexedDB · Tidak tersinkron antar-PC<br><span id="dbInfo">Memuat database...</span></div></aside><main class="main"><div class="topbar"><button class="toggle" id="toggleSide" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu">«</button><b id="currentTitle">DASHBOARD</b><div class="periodbox"><label>PERIODE AKTIF</label><input type="month" id="period"></div></div><div class="content">
 <section class="page active" id="pg-dashboard"><div class="titlebar"><div><h2>Dashboard</h2><div class="sub">Ringkasan periode yang sedang dipilih</div></div></div><div class="cards"><div class="card dash-card" data-dash-target="ambil"><small>DATA AMBIL</small><strong id="statRows">0</strong><div class="dash-rupiah" id="statRowsRp">RP 0</div></div><div class="card dash-card" data-dash-target="BELUM LUNAS"><small>BELUM LUNAS</small><strong id="statBelum">0</strong><div class="dash-rupiah" id="statBelumRp">RP 0</div></div><div class="card dash-card" data-dash-target="LUNAS TOTAL"><small>LUNAS TOTAL</small><strong id="statLunasTotal">0</strong><div class="dash-rupiah" id="statLunasTotalRp">RP 0</div></div><div class="card dash-card" data-dash-target="LUNAS"><small>LUNAS BELUM DITANDAI</small><strong id="statLunasCek">0</strong><div class="dash-rupiah" id="statLunasCekRp">RP 0</div></div><div class="card dash-card"><small>LUNAS SUDAH DITANDAI</small><strong id="statLunas">0</strong><div class="dash-rupiah" id="statLunasRp">RP 0</div><select id="dashPaidDate" class="field dash-date"><option value="">Pilih tanggal pelunasan</option></select></div></div><div class="panel"><b>Alur pengolahan</b><p class="sub">DATA AMBIL + DATA MASTER → DATA PROSES. CROS berdiri sendiri sebagai alat pencarian IDPEL dan memperbarui kolom CEK. Keputusan pelunasan tetap dilakukan manual melalui kolom KETERANGAN.</p><div class="notice" id="dashNote">Pilih periode, lalu unggah DATA MASTER dan DATA AMBIL.</div></div></section>
 <section class="page" id="pg-master"><div class="titlebar"><div><h2>DATA MASTER</h2><div class="sub">Data global, digunakan bersama oleh semua periode</div></div><span id="masterCount" class="muted">0 baris</span></div><div class="panel"><div class="uploadbox"><b>Upload / ganti DATA MASTER</b><p class="sub">Excel dengan kolom IDPEL, NAMA PETUGAS, RBM, U, KDDK, TARIF, DAYA. Upload ulang mengganti master global.</p><div class="row"><input class="field" type="file" id="masterFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadMaster">Upload DATA MASTER</button></div></div><div class="row"><input class="field" id="masterSearch" placeholder="Cari IDPEL / nama / petugas / RBM" style="min-width:240px;flex:1"><button class="btn" id="clearMasterFilters">Hapus Semua Filter</button><button class="btn danger" id="deleteMaster">Hapus total DATA MASTER</button></div><div id="masterExcelFilters" class="excel-filterbar"></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>IDPEL</th><th>NAMA</th><th>PETUGAS</th><th>RBM</th><th>U</th><th>KDDK</th><th>TARIF</th><th>DAYA</th><th>AKSI</th></tr></thead><tbody id="masterRows"></tbody></table></div><div class="pagination"><span id="masterPage" class="sub"></span><button class="btn" id="masterPrev">‹</button><button class="btn" id="masterNext">›</button><span class="sub">50 baris/halaman</span></div></div></section>
 <section class="page" id="pg-ambil"><div class="titlebar"><div><h2>DATA AMBIL</h2><div class="sub">Data dasar pelanggan dan tagihan untuk periode aktif</div></div></div><div class="panel"><div class="uploadbox"><b>Upload DATA AMBIL</b><p class="sub">Membaca sheet pertama; kolom IDPEL, NAMA, TARIF, DAYA, ALAMAT, LEMBAR, RPTAG, RPBK.</p><div class="row"><input class="field" type="file" id="ambilFile" accept=".xlsx,.xls,.xlsm"><button class="btn primary" id="uploadAmbil">Proses DATA AMBIL</button></div></div><div class="row" style="justify-content:space-between"><div class="notice warning" style="flex:1">Upload ulang mengganti DATA AMBIL periode aktif. KETERANGAN pelunasan untuk IDPEL yang sama dipertahankan.</div><button class="btn danger" id="deleteAmbil">Hapus total DATA AMBIL</button></div><div id="ambilSummary" class="sub"></div></div><div class="panel"><div class="row"><input class="field" id="ambilSearch" placeholder="Cari IDPEL / nama / alamat" style="flex:1;min-width:220px"><button class="btn" id="clearAmbilFilters">Hapus Semua Filter</button><span id="ambilCount" class="sub"></span></div><div id="ambilExcelFilters" class="excel-filterbar"></div><div class="tablewrap"><table><thead><tr><th>NO</th><th>IDPEL</th><th>KODUK</th><th>NAMA</th><th>ALAMAT</th><th>TARIF</th><th>DAYA</th><th>KOGOL</th><th>LEMBAR</th><th>RPTAG</th><th>RPBK</th></tr></thead><tbody id="ambilRows"></tbody></table></div><div class="pagination"><span id="ambilPage" class="sub"></span><button class="btn" id="ambilPrev">‹</button><button class="btn" id="ambilNext">›</button><select class="field" id="ambilSize"><option selected>10</option><option>25</option><option>50</option></select></div></div></section>
@@ -191,6 +232,9 @@ th .th-filter .excel-filter-menu label {display:flex;align-items:center;gap:6px;
  <div class="notice" id="targetHarianInfo">Pilih periode awal dan akhir untuk melihat rekap target harian.</div>
 </div>
 <div class="panel">
+ <div class="row" style="justify-content:flex-end;margin-bottom:8px">
+  <button class="btn" id="targetHarianToggleNonBiller" type="button">Sembunyikan NON BILLER</button>
+ </div>
  <div class="tablewrap" style="max-height:none;overflow:visible">
   <table class="progress-table target-harian-table"><thead><tr><th>NO</th><th>KODE PETUGAS</th><th>NAMA PETUGAS</th><th>JUMLAH TIDAK TARGET</th></tr></thead><tbody id="targetHarianRows"></tbody></table>
  </div>
@@ -260,7 +304,7 @@ function exportCurrentPage(page){
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(out),'RAPORT PETUGAS');
   XLSX.writeFile(wb,`RAPORT_PETUGAS_${keys[0]}_${keys.at(-1)}.xlsx`);return;
  }
-if(page==='target-harian'){const data=[...document.querySelectorAll('#targetHarianRows tr')].filter(tr=>tr.cells.length===4).map(tr=>({'NO':tr.cells[0].textContent,'KODE PETUGAS':tr.cells[1].textContent,'NAMA PETUGAS':tr.cells[2].textContent,'JUMLAH TIDAK TARGET':tr.cells[3].textContent}));if(!data.length){alert('Tidak ada data untuk diekspor.');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'TARGET HARIAN');XLSX.writeFile(wb,`TARGET_HARIAN_${$('targetHarianStart').value}_${$('targetHarianEnd').value}.xlsx`);return;}
+if(page==='target-harian'){const data=[...document.querySelectorAll('#targetHarianRows tr')].filter(tr=>tr.cells.length===4 && tr.style.display!=='none').map(tr=>({'NO':tr.cells[0].textContent,'KODE PETUGAS':tr.cells[1].textContent,'NAMA PETUGAS':tr.cells[2].textContent,'JUMLAH TIDAK TARGET':tr.cells[3].textContent}));if(!data.length){alert('Tidak ada data untuk diekspor.');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'TARGET HARIAN');XLSX.writeFile(wb,`TARGET_HARIAN_${$('targetHarianStart').value}_${$('targetHarianEnd').value}.xlsx`);return;}
 }
 function ensureExportButton(page){
  const titles={master:'pg-master',ambil:'pg-ambil',proses:'pg-proses',cros:'pg-cros',rbm:'pg-rbm',th:'pg-th',pola:'pg-pola',pelanggan:'pg-pelanggan','rekap-pola':'pg-rekap-pola',raport:'pg-raport'};
@@ -702,6 +746,14 @@ $('rapBack').onclick=()=>$('rapDetail').classList.add('hidden');['rapStart','rap
 
 
 // ===== PROGRES: TARGET HARIAN =====
+let targetHarianShowNonBiller = true;
+function applyTargetHarianNonBiller(){
+ const row=document.querySelector('#targetHarianRows tr[data-non-biller="1"]');
+ if(row) row.style.display=targetHarianShowNonBiller?'':'none';
+ const btn=$('targetHarianToggleNonBiller');
+ if(btn) btn.textContent=targetHarianShowNonBiller?'Sembunyikan NON BILLER':'Tampilkan NON BILLER';
+}
+
 function monthRangeKeys(startValue,endValue){
  const parse=v=>{if(!v)return null;const d=new Date(v+'T12:00:00');return Number.isNaN(d.getTime())?null:{y:d.getFullYear(),m:d.getMonth()+1}};
  const a=parse(startValue),b=parse(endValue);if(!a||!b)return [];
@@ -750,9 +802,15 @@ function calcTargetHarian(){
  });
  const result=[...totals.values()].sort((a,b)=>b.count-a.count||String(a.code).localeCompare(String(b.code),'id',{numeric:true}));
  $('targetHarianInfo').textContent=`${keys.length} periode dipilih · ${available} periode memiliki DATA PROSES · ${fmt(result.length)} kelompok petugas dihitung. Urutan dari jumlah hari tidak mencapai target terbanyak.`;
- $('targetHarianRows').innerHTML=result.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.code)}</td><td class="left">${esc(r.name)}</td><td><b>${fmt(r.count)}</b></td></tr>`).join('')||'<tr><td colspan="4">Belum ada data untuk periode yang dipilih.</td></tr>';
+ $('targetHarianRows').innerHTML=result.map((r,i)=>`<tr data-non-biller="${r.code==='NON BILLER'?'1':'0'}"><td>${i+1}</td><td>${esc(r.code)}</td><td class="left">${esc(r.name)}</td><td><b>${fmt(r.count)}</b></td></tr>`).join('')||'<tr><td colspan="4">Belum ada data untuk periode yang dipilih.</td></tr>';
+ applyTargetHarianNonBiller();
 }
 function initTargetHarian(){
+ const toggle=$('targetHarianToggleNonBiller');
+ if(toggle && !toggle.dataset.bound){
+  toggle.dataset.bound='1';
+  toggle.addEventListener('click',()=>{targetHarianShowNonBiller=!targetHarianShowNonBiller;applyTargetHarianNonBiller()});
+ }
  const keys=periodKeys().sort();if(!keys.length){$('targetHarianStart').value='';$('targetHarianEnd').value='';calcTargetHarian();return}
  const first=keys[0],last=keys[keys.length-1];
  const asDate=k=>k+'-01';
