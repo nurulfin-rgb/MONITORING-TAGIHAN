@@ -443,31 +443,48 @@ $('masterSearch').oninput=()=>{masterPage=0;renderMaster()};$('masterPrev').oncl
 function preferAmbil(aValue,mValue){
  return aValue!==undefined&&aValue!==null&&String(aValue).trim()!==''?aValue:mValue;
 }
+
 function buildRows(ambil,old){
- // Satu indeks DATA MASTER berdasarkan IDPEL; DATA AMBIL tetap menjadi sumber utama.
+ // DATA AMBIL adalah sumber utama. Akses kolom dibuat toleran terhadap
+ // nama kolom lama/baru (huruf besar-kecil dan alias), DATA MASTER cadangan.
+ const field=(obj,names)=>{
+  if(!obj)return undefined;
+  const keys=Object.keys(obj);
+  for(const name of names){
+   const wanted=String(name).toUpperCase().replace(/[^A-Z0-9]/g,'');
+   const key=keys.find(k=>String(k).toUpperCase().replace(/[^A-Z0-9]/g,'')===wanted);
+   if(key!==undefined && obj[key]!==null && obj[key]!==undefined && String(obj[key]).trim()!=='') return obj[key];
+  }
+  return undefined;
+ };
+ const choose=(a,m,aliases)=>preferAmbil(field(a,aliases),field(m,aliases));
  const mm=new Map();
- for(const m of state.master){
-  const id=idnorm(m.idpel);
+ for(const m of state.master||[]){
+  const id=idnorm(field(m,['idpel','IDPEL']));
   if(id)mm.set(id,m);
  }
  const cfg=periodData(),admin=Number(cfg.adminRate??4800),bkActive=cfg.bkActive!==false;
- return ambil.map((a,i)=>{
-  const id=idnorm(a.idpel),m=mm.get(id)||{},o=old.get(id)||old.get(a.idpel)||{};
-  const pick=(primary,backup)=>preferAmbil(primary,backup);
-  const nama=pick(a.nama,m.nama),alamat=pick(a.alamat,m.alamat),tarif=pick(a.tarif,m.tarif);
-  const daya=parseAmount(pick(a.daya,m.daya));
-  const kogol=pick(a.kogol,m.kogol);
-  const lb=parseAmount(pick(a.lb,m.lb))||1;
-  const pal=parseAmount(pick(a.pal,m.rptag));
-  const bkAsli=parseAmount(pick(a.bkAsli,m.rpbk));
+ return (ambil||[]).map((a,i)=>{
+  const id=idnorm(field(a,['idpel','IDPEL'])),m=mm.get(id)||{};
+  const o=old.get(id)||old.get(field(a,['idpel','IDPEL']))||{};
+  const dayaRaw=choose(a,m,['daya','DY']);
+  const palRaw=choose(a,m,['pal','rptag','RPTAG','RP TAG']);
+  const bkRaw=choose(a,m,['bkAsli','rpbk','RPBK','RP BK']);
+  const daya=parseAmount(dayaRaw),pal=parseAmount(palRaw),bkAsli=parseAmount(bkRaw);
+  const lb=parseAmount(choose(a,m,['lb','lembar','LEMBAR']))||1;
   const bk=bkActive?bkAsli:0;
   return {
-   no:i+1,idpel:id,koduk:pick(a.koduk,m.koduk)||'',nama:nama||'',alamat:alamat||'',
-   trp:tarif||'',dy:daya,blnSampai:pick(a.blnSampai,m.blnSampai)||'',
-   blnTh:pick(a.blnTh,m.blnTh)||'',lb,pal,bk,bkAsli,admin,total:pal+bk+admin,
-   cater:m.petugas||'',rbm:m.rbm||'',kodePetugas:m.kodePetugas||'',
-   lbkb:m.kelompok||'',stemp:m.p||'',cek:cfg.cros.length?(cfg.cros.includes(id)?'ADA':'TIDAK'):'',
-   keterangan:o.keterangan||'BELUM LUNAS',kogol:kogol||'',masterFound:!!m
+   no:i+1,idpel:id,koduk:choose(a,m,['koduk','KODUK'])||'',
+   nama:choose(a,m,['nama','NAMA'])||'',alamat:choose(a,m,['alamat','ALAMAT'])||'',
+   trp:choose(a,m,['tarif','trp','TARIF'])||'',dy:daya,
+   blnSampai:choose(a,m,['blnSampai','bln th s/d','BLNTHSD'])||'',
+   blnTh:choose(a,m,['blnTh','bln th','BLNTH'])||'',lb,pal,bk,bkAsli,
+   admin,total:pal+bk+admin,cater:field(m,['petugas','cater'])||'',
+   rbm:field(m,['rbm'])||'',kodePetugas:field(m,['kodePetugas','user petugas'])||'',
+   lbkb:field(m,['kelompok','lbkb'])||'',stemp:field(m,['p'])||'',
+   cek:cfg.cros.length?(cfg.cros.includes(id)?'ADA':'TIDAK'):'',
+   keterangan:o.keterangan||'BELUM LUNAS',kogol:choose(a,m,['kogol','KOGOL'])||'',
+   masterFound:!!m
   };
  });
 }
