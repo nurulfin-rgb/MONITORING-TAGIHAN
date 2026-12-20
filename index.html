@@ -258,6 +258,8 @@ th .th-filter .excel-filter-menu label {display:flex;align-items:center;gap:6px;
 const $=id=>document.getElementById(id), PAGE=10;let db,state={master:[],periods:{},active:''},procPage=0,masterPage=0,ambilPage=0,crosHistoryPage=0,selectedPaid=[];
 const navItems=[['dashboard','▦','DASHBOARD'],['master','▤','DATA MASTER'],['ambil','▥','DATA AMBIL'],['proses','▦','DATA PROSES'],['cros','⌕','CROS'],['rbm','▥','REKAP RBM'],['th','◷','REKAP TH'],['settings','⚙','PENGELOLAAN DATA']];
 let progressMenuOpen=true;
+// Riwayat navigasi internal aplikasi: Backspace = kembali, Ctrl+Y = maju.
+let pageBackStack=[],pageForwardStack=[],currentPageId='dashboard';
 function periodData(){return state.periods[state.active]||(state.periods[state.active]={ambil:[],rows:[],cros:[],history:[],adminRate:4800,bkActive:true})}
 function openDB(){return new Promise((res,rej)=>{let q=indexedDB.open('monitoring_tagihan_stage2',1);q.onupgradeneeded=()=>q.result.createObjectStore('main');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}function save(){return new Promise((res,rej)=>{let tx=db.transaction('main','readwrite');tx.objectStore('main').put(state,'state');tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}function load(){return new Promise((res,rej)=>{let q=db.transaction('main').objectStore('main').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 const norm=s=>String(s??'').trim().toUpperCase().replace(/\s+/g,' ');function idnorm(v){if(v==null)return'';let s=String(v).trim();if(/^\d+(\.0+)?$/.test(s))s=s.replace(/\.0+$/,'');return s.replace(/\s/g,'')}
@@ -346,7 +348,21 @@ function ensureExportButton(page){
  const target=root.querySelector('.titlebar')||root;target.appendChild(btn);
 }
 
-function showPage(id){ensureExportButton(id);document.querySelectorAll('.navbtn,.progress-subnav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+id));$('currentTitle').textContent=navItems.find(x=>x[0]===id)?.[2]||({pola:'POLA BAYAR',pelanggan:'DETAIL PELANGGAN','rekap-pola':'REKAP POLA BAYAR',raport:'RAPORT PETUGAS','target-harian':'TARGET HARIAN'}[id]||id.toUpperCase());if(id==='master')renderMaster();if(id==='ambil')renderAmbil();if(id==='proses')renderProcess();if(id==='cros')renderCros();if(id==='rbm')renderRbm();if(id==='th')renderTh();if(id==='pola')initPola();if(id==='pelanggan')renderDetailPelanggan();if(id==='rekap-pola')initRekapPola();if(id==='raport')initRaport();if(id==='target-harian')initTargetHarian()}
+function showPage(id,trackHistory=true){
+ if(!id)return;
+ if(trackHistory && currentPageId && currentPageId!==id){pageBackStack.push(currentPageId);if(pageBackStack.length>100)pageBackStack.shift();pageForwardStack=[];}
+ currentPageId=id;
+ ensureExportButton(id);document.querySelectorAll('.navbtn,.progress-subnav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+id));$('currentTitle').textContent=navItems.find(x=>x[0]===id)?.[2]||({pola:'POLA BAYAR',pelanggan:'DETAIL PELANGGAN','rekap-pola':'REKAP POLA BAYAR',raport:'RAPORT PETUGAS','target-harian':'TARGET HARIAN'}[id]||id.toUpperCase());if(id==='master')renderMaster();if(id==='ambil')renderAmbil();if(id==='proses')renderProcess();if(id==='cros')renderCros();if(id==='rbm')renderRbm();if(id==='th')renderTh();if(id==='pola')initPola();if(id==='pelanggan')renderDetailPelanggan();if(id==='rekap-pola')initRekapPola();if(id==='raport')initRaport();if(id==='target-harian')initTargetHarian()
+}
+function appPageBack(){if(!pageBackStack.length)return;const previous=pageBackStack.pop();if(currentPageId)pageForwardStack.push(currentPageId);showPage(previous,false)}
+function appPageForward(){if(!pageForwardStack.length)return;const next=pageForwardStack.pop();if(currentPageId)pageBackStack.push(currentPageId);showPage(next,false)}
+document.addEventListener('keydown',e=>{
+ const el=e.target,tag=(el?.tagName||'').toLowerCase();
+ const editing=tag==='input'||tag==='textarea'||tag==='select'||el?.isContentEditable;
+ if(editing)return; // Jangan mengganggu pengetikan, pilihan dropdown, atau Ctrl+Y pada editor.
+ if(e.key==='Backspace'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();appPageBack();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();appPageForward()}
+});
 function masterObj(o){return{idpel:idnorm(val(o,['IDPEL'])),koduk:val(o,['KODUK']),nama:val(o,['NAMA']),alamat:val(o,['ALAMAT']),tarif:val(o,['TARIF']),daya:val(o,['DAYA']),kogol:val(o,['KOGOL']),lb:val(o,['LEMBAR']),rptag:val(o,['RPTAG']),rpbk:val(o,['RPBK']),petugas:val(o,['NAMA PETUGAS']),rbm:val(o,['RBM']),f:val(o,['F']),kelompok:String(val(o,['U'])).trim().toUpperCase(),p:val(o,['P']),kodePetugas:val(o,['KDDK']),no:val(o,['NO']),urut:val(o,['URUT'])}}
 $('uploadMaster').onclick=async()=>{let f=$('masterFile').files[0];if(!f)return alert('Pilih file DATA MASTER.');try{let {rows}=await readExcel(f),arr=rows.map(x=>masterObj(keymap(x))).filter(x=>x.idpel);if(!arr.length)throw Error('Tidak ditemukan kolom IDPEL/data.');if(!confirm(`Mengganti DATA MASTER global dengan ${fmt(arr.length)} baris? DATA periode tidak dihapus.`))return;state.master=arr;await save();$('masterFile').value='';renderMaster();refreshDashboard();alert(`DATA MASTER berhasil disimpan: ${fmt(arr.length)} IDPEL.`)}catch(e){alert('Upload DATA MASTER gagal: '+e.message)}};
 
