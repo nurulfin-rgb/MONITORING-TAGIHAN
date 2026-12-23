@@ -893,7 +893,9 @@ function monthRangeKeys(startValue,endValue){
  return out;
 }
 function calcTargetHarian(){
- const keys=monthRangeKeys($('targetHarianStart').value,$('targetHarianEnd').value);
+ const startDate=$('targetHarianStart').value,endDate=$('targetHarianEnd').value;
+ if(!startDate||!endDate||startDate>endDate){$('targetHarianInfo').textContent='Pilih tanggal awal dan tanggal akhir yang benar.';$('targetHarianRows').innerHTML='';return}
+ const keys=monthRangeKeys(startDate,endDate);
  if(!keys.length){$('targetHarianInfo').textContent='Pilih periode awal dan akhir terlebih dahulu.';$('targetHarianRows').innerHTML='';return}
  const months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'];
  const canonical=canonicalPetugas(),totals=new Map();
@@ -923,7 +925,11 @@ function calcTargetHarian(){
     const dayTarget=Number(p.dailyTargets?.[targetKey+'|'+d]??calculated);
     let realization=0;
     g.rows.forEach(r=>{if(paidDay(r)===d)realization++});
-    if(realization<dayTarget)notTarget++;
+    // Target dan realisasi tetap ditelusuri dari tanggal 21 agar target harian
+    // kumulatif tidak berubah. Namun jumlah TIDAK TARGET hanya untuk tanggal
+    // yang benar-benar berada di dalam rentang tanggal yang dipilih pengguna.
+    const currentDate=`${period}-${String(d).padStart(2,'0')}`;
+    if(currentDate>=startDate && currentDate<=endDate && realization<dayTarget)notTarget++;
     cumulative+=realization;
    }
    const id=g.code+'|'+g.name;
