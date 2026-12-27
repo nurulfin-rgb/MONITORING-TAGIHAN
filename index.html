@@ -872,13 +872,13 @@ function openRaportDetail(code){let {keys,result}=raportData(),x=result.find(a=>
 $('rapBack').onclick=()=>$('rapDetail').classList.add('hidden');['rapStart','rapEnd','rapPetugas','rapHari','rapKogol','rapDaya'].forEach(id=>$(id).addEventListener('change',()=>{renderRaport();$('rapDetail').classList.add('hidden')}));
 
 
-// Target harian: sisa target dibagi sisa hari setelah tanggal berjalan.
- // Contoh tanggal 21: Desember (31-21)=10 hari, November (30-21)=9 hari.
+// Target harian = sisa tagihan dibagi sisa hari, termasuk tanggal yang sedang dihitung.
+// Contoh Desember: tanggal 21 memiliki 11 hari (21-31), tanggal 28 memiliki 4 hari (28-31).
+// Pembulatan: desimal 0,1-0,4 turun; 0,5-0,9 naik.
 function hitungTargetHarian(sisaTarget,tanggalBerjalan,tanggalTerakhir){
- // Periode target harian dihitung inklusif dari tanggal 21 sampai hari terakhir bulan.
- // Contoh: Desember (31 hari) = 11 hari; November (30 hari) = 10 hari.
- const pembagi=Math.max(1,Number(tanggalTerakhir)-20);
- return Math.round(Math.max(0,Number(sisaTarget)||0)/pembagi);
+ const pembagi=Math.max(1,Number(tanggalTerakhir)-Number(tanggalBerjalan)+1);
+ const hasil=Math.max(0,Number(sisaTarget)||0)/pembagi;
+ return Math.floor(hasil+0.5);
 }
 
 // ===== PROGRES: TARGET HARIAN =====
