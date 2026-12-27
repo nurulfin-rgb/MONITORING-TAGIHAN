@@ -606,6 +606,7 @@ function renderTh(){
  const last=new Date(yy,mm,0).getDate(),days=Array.from({length:Math.max(0,last-20)},(_,i)=>i+21);
  p.dailyTargets=p.dailyTargets||{};p.hiddenThDays=p.hiddenThDays||[];
  const hidden=new Set(p.hiddenThDays.map(Number)),visibleDays=days.filter(d=>!hidden.has(d)),canonical=canonicalPetugas();
+ let migratedLegacyDailyTarget=false;
  const paidInfo=r=>{const m=String(r.keterangan||'').trim().toUpperCase().match(/^(\d{1,2})\s+([A-Z]+)/);if(!m)return null;const d=Number(m[1]);return months.indexOf(m[2])===mm-1&&d>=21&&d<=last?d:null};
  const groups=new Map(),nonBillerRows=[];
  p.rows.forEach(r=>{
@@ -630,7 +631,15 @@ function renderTh(){
   let cumulative=0,dayCells='';
   days.forEach((d,di)=>{
    const remainingBefore=Math.max(0,target-cumulative),calculated=hitungTargetHarian(remainingBefore,d,last);
-   const dailyKey=key+'|'+d,dayTarget=Number(p.dailyTargets[dailyKey]??calculated),x=byDay[d];cumulative+=x.paid;
+   const dailyKey=key+'|'+d,storedTarget=p.dailyTargets[dailyKey];
+   // Migrasi nilai otomatis versi lama yang memakai pembagi eksklusif (akhir bulan - tanggal).
+   // Contoh 28 Des: 45 / 3 = 15 adalah nilai lama; rumus benar 45 / 4 = 11.
+   const legacyDivisor=Math.max(1,last-Number(d));
+   const legacyAuto=Math.floor((Math.max(0,remainingBefore)/legacyDivisor)+0.5);
+   if(storedTarget!==undefined && Number(storedTarget)===legacyAuto && legacyAuto!==calculated){
+    delete p.dailyTargets[dailyKey];migratedLegacyDailyTarget=true;
+   }
+   const dayTarget=Number(p.dailyTargets[dailyKey]??calculated),x=byDay[d];cumulative+=x.paid;
    totals.day[d].target+=dayTarget;totals.day[d].paid+=x.paid;totals.day[d].rupiah+=x.rupiah;
    if(!hidden.has(d)){const status=x.paid>=dayTarget?'TARGET':'KURANG',cl=di%2?'day-b':'day-a';dayCells+=`<td class="${cl} day-start"><input class="daily-target" type="number" min="0" step="1" value="${dayTarget}" data-daily-key="${esc(dailyKey)}" data-petugas="${esc(key)}" data-day="${d}"></td><td class="${cl}">${drill(x.paid,g.kode,`${d} ${months[mm-1]}`,!!g.isNonBiller)}</td><td class="${cl}">${drill(x.rupiah,g.kode,`${d} ${months[mm-1]}`,!!g.isNonBiller)}</td><td class="${cl} day-end ${status==='TARGET'?'th-ok':'th-low'}"><span class="${status==='TARGET'?'th-ok':'th-low'}">${status}</span></td>`}
   });
@@ -648,6 +657,7 @@ function renderTh(){
   ['procSearch','procPetugas','procRbm','procCek','procKet','procPaidDate'].forEach(id=>{const el=$(id);if(el)el.value=''});
   $('procPaidDate').style.display='none';excelFilterState.proses={};selectedPaid=[];procPage=0;showPage('proses');renderProcess();
  }));
+ if(migratedLegacyDailyTarget) save();
  box.querySelectorAll('[data-daily-key]').forEach(inp=>inp.addEventListener('change',async e=>{const k=e.target.dataset.dailyKey,v=Number(e.target.value);if(!Number.isFinite(v)||v<0){alert('Target harian harus berupa angka 0 atau lebih.');renderTh();return}p.dailyTargets[k]=Math.floor(v);await save();renderTh()}));
  box.querySelectorAll('[data-th-day]').forEach(inp=>inp.addEventListener('change',async e=>{const d=Number(e.target.dataset.thDay);if(e.target.checked)p.hiddenThDays=p.hiddenThDays.filter(x=>Number(x)!==d);else if(!p.hiddenThDays.includes(d))p.hiddenThDays.push(d);await save();renderTh()}));
  $('thShowAll').onclick=async()=>{p.hiddenThDays=[];await save();renderTh()};
