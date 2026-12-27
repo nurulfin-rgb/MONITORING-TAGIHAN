@@ -875,7 +875,9 @@ $('rapBack').onclick=()=>$('rapDetail').classList.add('hidden');['rapStart','rap
 // Target harian: sisa target dibagi sisa hari setelah tanggal berjalan.
  // Contoh tanggal 21: Desember (31-21)=10 hari, November (30-21)=9 hari.
 function hitungTargetHarian(sisaTarget,tanggalBerjalan,tanggalTerakhir){
- const pembagi=Math.max(1,Number(tanggalTerakhir)-Number(tanggalBerjalan));
+ // Periode target harian dihitung inklusif dari tanggal 21 sampai hari terakhir bulan.
+ // Contoh: Desember (31 hari) = 11 hari; November (30 hari) = 10 hari.
+ const pembagi=Math.max(1,Number(tanggalTerakhir)-20);
  return Math.round(Math.max(0,Number(sisaTarget)||0)/pembagi);
 }
 
