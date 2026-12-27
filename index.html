@@ -560,7 +560,68 @@ $('saveCorrection').onclick=async()=>{const d=$('correctDate').value;if(!d)retur
 $('revertUnpaid').onclick=async()=>{const checked=[...document.querySelectorAll('.rowpick:checked')].map(x=>x.value);const visibleIds=new Set(filteredRows().map(r=>r.idpel));const pool=[...new Set([...selectedPaid,...checked])].filter(id=>visibleIds.has(id));const p=periodData();const targets=pool.map(id=>p.rows.find(r=>r.idpel===id)).filter(r=>r&&paidStatus(r)!=='BELUM LUNAS');if(!targets.length)return alert('Pilih pelanggan yang berstatus LUNAS atau SUDAH TANGGAL LUNAS terlebih dahulu.');if(!confirm(`Kembalikan ${targets.length} pelanggan terpilih menjadi BELUM LUNAS? Tanggal pelunasan yang tersimpan akan dihapus.`))return;targets.forEach(r=>{r.keterangan='BELUM LUNAS';r.manualBelumLunas=true});await save();selectedPaid=[];renderProcess();renderRbm();renderTh();refreshDashboard();alert(`${targets.length} pelanggan berhasil dikembalikan ke BELUM LUNAS.`)};
 $('cancelPaid').onclick=()=>$('paidModal').classList.remove('show');$('savePaid').onclick=async()=>{let d=$('paidDate').value;if(!d)return alert('Pilih tanggal pelunasan.');let dt=new Date(d+'T12:00:00'),months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'],label=dt.getDate()+' '+months[dt.getMonth()],p=periodData();selectedPaid.forEach(id=>{let r=p.rows.find(x=>x.idpel===id);if(r){r.keterangan=label;r.manualBelumLunas=false}});const count=selectedPaid.length;await save();$('paidModal').classList.remove('show');renderProcess();renderRbm();renderTh();refreshDashboard();alert(`${count} pelanggan ditandai ${label}.`)};
 async function handleCros(ids,source){let p=periodData(),uniq=[...new Set(ids.map(idnorm).filter(Boolean))];if(!uniq.length)throw Error('Tidak ditemukan IDPEL valid.');let set=new Set(uniq),found=0,matchedIds=[];p.rows.forEach(r=>{r.cek=set.has(r.idpel)?'ADA':'TIDAK';if(r.cek==='ADA'){found++;matchedIds.push(idnorm(r.idpel))}});p.cros=uniq;p.history.unshift({id:'cros_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date:new Date().toLocaleString('id-ID'),source,count:uniq.length,found,ids:uniq,matchedIds});await save();renderCros();renderProcess();renderRbm();renderTh();refreshDashboard();return{count:uniq.length,found}}
-$('uploadCros').onclick=async()=>{let f=$('crosFile').files[0];if(!f)return alert('Pilih file CROS.');try{let {sheet,rows}=await readExcel(f);let keys=rows.length?Object.keys(rows[0]):[],idKey=keys.find(k=>norm(k).replace(/\s/g,'')==='IDPEL'),dateKey=keys.find(k=>norm(k).replace(/\s/g,'')==='TANGGALLUNAS');if(!idKey)throw Error('Kolom IDPEL tidak ditemukan.');let validRows=rows.filter(r=>String(r[idKey]??'').trim()!==''),values=validRows.map(r=>r[idKey]),dateMap=new Map();if(dateKey){validRows.forEach(r=>{let id=idnorm(r[idKey]),d=String(r[dateKey]??'').trim().toUpperCase().replace(/\\s+/g,' ');if(id&&d)dateMap.set(id,d)})}let out=await handleCros(values,f.name+' · '+sheet),dated=0;if(dateMap.size){let matched=periodData().rows.filter(r=>dateMap.has(idnorm(r.idpel)));if(matched.length&&confirm(`CROS berhasil diproses. Ditemukan ${fmt(matched.length)} pelanggan yang memiliki pasangan IDPEL dan tanggal lunas.\\n\\nApakah isi tanggal lunas otomatis berdasarkan CROS terbaru?\\n\\nPilih OK untuk mengisi/memperbarui kolom KETERANGAN. Pilih Batal untuk tidak mengubah tanggal pelunasan.`)){let p=periodData();p.rows.forEach(r=>{let d=dateMap.get(idnorm(r.idpel));if(d){r.keterangan=d;dated++}});await save();renderProcess();renderRbm();renderTh();refreshDashboard()}}$('crosFile').value='';$('crosResult').textContent=`CROS selesai: ${fmt(out.count)} IDPEL unik, ${fmt(out.found)} ditemukan dalam DATA PROSES. Kolom CEK diperbarui.`+(dateMap.size?` Tanggal lunas otomatis diisi untuk ${fmt(dated)} pelanggan.`:' File tidak memiliki kolom tanggal lunas, sehingga hanya CEK yang diperbarui.')}catch(e){alert('CROS gagal: '+e.message)}};$('pasteCros').onclick=async()=>{try{let raw=$('crosText').value,ids=raw.split(/[\s,;|]+/);let out=await handleCros(ids,'Tempel manual');$('crosResult').textContent=`CROS selesai: ${fmt(out.count)} IDPEL unik, ${fmt(out.found)} ditemukan dalam DATA PROSES.`;$('crosText').value=''}catch(e){alert(e.message)}};$('clearCros').onclick=()=>$('crosText').value='';$('crosHistoryPrev').onclick=()=>{crosHistoryPage=Math.max(0,crosHistoryPage-1);renderCros()};$('crosHistoryNext').onclick=()=>{crosHistoryPage++;renderCros()};$('clearCrosHistory').onclick=async()=>{if(!confirm('Hapus riwayat upload CROS periode ini? Status CEK saat ini tidak berubah.'))return;periodData().history=[];await save();renderCros()};function renderCros(){let p=periodData(),start=crosHistoryPage*10,items=p.history.slice(start,start+10);$('crosHistory').innerHTML=items.map((h,i)=>{let idx=start+i;return `<tr class="cros-history-row" data-cros-index="${idx}" title="Klik untuk membuka IDPEL dari CROS ini"><td>${esc(h.date)}</td><td>${esc(h.source)}</td><td>${fmt(h.count)}</td><td>${fmt(h.found)}</td><td><div class="cros-history-actions"><button class="btn" data-cros-view="${idx}">Lihat data</button><button class="btn" data-cros-rename="${idx}">Edit nama</button><button class="btn danger" data-cros-delete="${idx}">Hapus</button></div></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Belum ada riwayat CROS.</td></tr>';$('crosHistoryPage').textContent=`${p.history.length?start+1:0}–${Math.min(start+10,p.history.length)} dari ${fmt(p.history.length)} riwayat`;$('crosHistoryPrev').disabled=crosHistoryPage===0;$('crosHistoryNext').disabled=start+10>=p.history.length}
+function normalizeCrosDate(value){
+ const months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'];
+ if(value===null||value===undefined||value==='')return '';
+ let y,m,d;
+ if(value instanceof Date && !Number.isNaN(value.getTime())){y=value.getFullYear();m=value.getMonth()+1;d=value.getDate();}
+ else if(typeof value==='number' && Number.isFinite(value) && value>1000){
+  const dc=XLSX.SSF.parse_date_code(value);if(dc&&dc.y&&dc.m&&dc.d){y=dc.y;m=dc.m;d=dc.d;}
+ }
+ let text=String(value).trim().toUpperCase().replace(/\s+/g,' ');
+ if(d===undefined){
+  // Sudah berbentuk tanggal aplikasi, misalnya "21 DES".
+  let short=text.match(/^(\d{1,2})\s+([A-Z]{3,})(?:\s+\d{2,4})?$/);
+  if(short){d=Number(short[1]);let mon=short[2];const full={JANUARI:'JAN',FEBRUARI:'PEB',MARET:'MAR',APRIL:'APR',MEI:'MEI',JUNI:'JUN',JULI:'JUL',AGUSTUS:'AGU',SEPTEMBER:'SEP',OKTOBER:'OKT',NOVEMBER:'NOP',DESEMBER:'DES'};m=months.indexOf(full[mon]||mon.slice(0,3))+1;}
+ }
+ if(d===undefined){
+  // Tanggal teks: DD/MM/YYYY, DD-MM-YYYY, YYYY-MM-DD, atau DD.MM.YYYY.
+  let a=text.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
+  let b=text.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+  if(a){d=Number(a[1]);m=Number(a[2]);y=Number(a[3]);if(y<100)y+=y<50?2000:1900;}
+  else if(b){y=Number(b[1]);m=Number(b[2]);d=Number(b[3]);}
+ }
+ if(d===undefined && /^\d+(?:\.0+)?$/.test(text)){
+  const serial=Number(text);if(serial>1000){const dc=XLSX.SSF.parse_date_code(serial);if(dc&&dc.y&&dc.m&&dc.d){y=dc.y;m=dc.m;d=dc.d;}}
+ }
+ if(!Number.isInteger(d)||!Number.isInteger(m)||d<1||d>31||m<1||m>12)return '';
+ return `${d} ${months[m-1]}`;
+}
+function crosHeaderKey(v){return norm(v).replace(/[^A-Z0-9]/g,'');}
+$('uploadCros').onclick=async()=>{
+ let f=$('crosFile').files[0];if(!f)return alert('Pilih file CROS.');
+ try{
+  if(!window.XLSX)throw Error('Library Excel belum termuat. Periksa internet lalu muat ulang.');
+  const buf=await f.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true}),sheetName=wb.SheetNames[0],ws=wb.Sheets[sheetName];
+  const matrix=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+  let headerIndex=-1,idIndex=-1,dateIndex=-1;
+  const idAliases=new Set(['IDPEL','IDPELANGGAN','IDPELCUSTOMER']);
+  const dateAliases=new Set(['TANGGALLUNAS','TGL LUNAS'.replace(/[^A-Z0-9]/g,''),'TANGGALPELUNASAN','TGLPELUNASAN','TANGGALBAYAR','TGLBAYAR','TANGGALLUNASPLN']);
+  for(let i=0;i<Math.min(matrix.length,50);i++){
+   const h=(matrix[i]||[]).map(crosHeaderKey),ii=h.findIndex(x=>idAliases.has(x)),di=h.findIndex(x=>[...dateAliases].some(a=>x===a||x.startsWith(a)));
+   if(ii>=0){headerIndex=i;idIndex=ii;dateIndex=di;break;}
+  }
+  if(headerIndex<0)throw Error('Kolom IDPEL tidak ditemukan pada 50 baris pertama.');
+  const validRows=matrix.slice(headerIndex+1).filter(row=>row&&row.some(v=>String(v??'').trim()!==''));
+  const values=[],dateMap=new Map();
+  validRows.forEach(row=>{
+   const id=idnorm(row[idIndex]);if(!id)return;values.push(id);
+   if(dateIndex>=0){const date=normalizeCrosDate(row[dateIndex]);if(date)dateMap.set(id,date);}
+  });
+  if(!values.length)throw Error('Tidak ditemukan IDPEL valid pada file CROS.');
+  const out=await handleCros(values,f.name+' · '+sheetName);
+  let dated=0;
+  if(dateMap.size){
+   const p=periodData(),matched=p.rows.filter(r=>dateMap.has(idnorm(r.idpel)));
+   if(matched.length&&confirm(`CROS berhasil diproses. Ditemukan ${fmt(matched.length)} pelanggan yang memiliki pasangan IDPEL dan tanggal lunas yang terbaca.\n\nApakah isi tanggal lunas otomatis berdasarkan CROS terbaru?\n\nPilih OK untuk mengisi/memperbarui kolom KETERANGAN. Pilih Batal untuk tidak mengubah tanggal pelunasan.`)){
+    p.rows.forEach(r=>{const d=dateMap.get(idnorm(r.idpel));if(d){r.keterangan=d;r.manualBelumLunas=false;dated++;}});
+    await save();renderProcess();renderRbm();renderTh();refreshDashboard();
+   }
+  }
+  $('crosFile').value='';
+  $('crosResult').textContent=`CROS selesai: ${fmt(out.count)} IDPEL unik, ${fmt(out.found)} ditemukan dalam DATA PROSES. Kolom CEK diperbarui.`+(dateIndex>=0?` Tanggal lunas terbaca untuk ${fmt(dateMap.size)} IDPEL; otomatis diisi untuk ${fmt(dated)} pelanggan setelah konfirmasi.`:' File tidak memiliki kolom tanggal lunas yang dikenali, sehingga hanya CEK yang diperbarui.');
+ }catch(e){alert('CROS gagal: '+e.message)}
+};$('pasteCros').onclick=async()=>{try{let raw=$('crosText').value,ids=raw.split(/[\s,;|]+/);let out=await handleCros(ids,'Tempel manual');$('crosResult').textContent=`CROS selesai: ${fmt(out.count)} IDPEL unik, ${fmt(out.found)} ditemukan dalam DATA PROSES.`;$('crosText').value=''}catch(e){alert(e.message)}};$('clearCros').onclick=()=>$('crosText').value='';$('crosHistoryPrev').onclick=()=>{crosHistoryPage=Math.max(0,crosHistoryPage-1);renderCros()};$('crosHistoryNext').onclick=()=>{crosHistoryPage++;renderCros()};$('clearCrosHistory').onclick=async()=>{if(!confirm('Hapus riwayat upload CROS periode ini? Status CEK saat ini tidak berubah.'))return;periodData().history=[];await save();renderCros()};function renderCros(){let p=periodData(),start=crosHistoryPage*10,items=p.history.slice(start,start+10);$('crosHistory').innerHTML=items.map((h,i)=>{let idx=start+i;return `<tr class="cros-history-row" data-cros-index="${idx}" title="Klik untuk membuka IDPEL dari CROS ini"><td>${esc(h.date)}</td><td>${esc(h.source)}</td><td>${fmt(h.count)}</td><td>${fmt(h.found)}</td><td><div class="cros-history-actions"><button class="btn" data-cros-view="${idx}">Lihat data</button><button class="btn" data-cros-rename="${idx}">Edit nama</button><button class="btn danger" data-cros-delete="${idx}">Hapus</button></div></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Belum ada riwayat CROS.</td></tr>';$('crosHistoryPage').textContent=`${p.history.length?start+1:0}–${Math.min(start+10,p.history.length)} dari ${fmt(p.history.length)} riwayat`;$('crosHistoryPrev').disabled=crosHistoryPage===0;$('crosHistoryNext').disabled=start+10>=p.history.length}
 function openCrosHistory(index){let p=periodData(),h=p.history[index];if(!h)return;let ids=Array.isArray(h.matchedIds)?h.matchedIds:(Array.isArray(h.ids)?h.ids:((index===0&&Array.isArray(p.cros))?p.cros:null));if(!ids)return alert('Riwayat ini dibuat sebelum fitur penautan IDPEL tersedia. Data rinci CROS lama tidak tersimpan, sehingga tidak dapat dibuka per IDPEL. Riwayat upload tetap aman.');processDrilldown={crosIds:[...new Set(ids.map(idnorm).filter(Boolean))]};['procSearch','procPetugas','procRbm','procCek','procKet','procPaidDate'].forEach(id=>$(id).value='');$('procPaidDate').style.display='none';excelFilterState.proses={};selectedPaid=[];procPage=0;showPage('proses');renderProcess()}
 $('crosHistory').addEventListener('click',async e=>{let view=e.target.closest('[data-cros-view]'),rename=e.target.closest('[data-cros-rename]'),del=e.target.closest('[data-cros-delete]');if(view){e.stopPropagation();openCrosHistory(Number(view.dataset.crosView));return}if(rename){e.stopPropagation();let idx=Number(rename.dataset.crosRename),h=periodData().history[idx];if(!h)return;let name=prompt('Ubah nama file / sumber riwayat CROS:',h.source||'');if(name===null)return;name=name.trim();if(!name)return alert('Nama file / sumber tidak boleh kosong.');h.source=name;await save();renderCros();return}if(del){e.stopPropagation();let idx=Number(del.dataset.crosDelete),h=periodData().history[idx];if(!h)return;if(!confirm(`Hapus riwayat CROS "${h.source}"? Status CEK dan tanggal lunas pada DATA PROSES tidak akan berubah.`))return;periodData().history.splice(idx,1);crosHistoryPage=Math.min(crosHistoryPage,Math.max(0,Math.ceil(periodData().history.length/10)-1));await save();renderCros();return}let row=e.target.closest('[data-cros-index]');if(row)openCrosHistory(Number(row.dataset.crosIndex))});
 
@@ -606,7 +667,6 @@ function renderTh(){
  const last=new Date(yy,mm,0).getDate(),days=Array.from({length:Math.max(0,last-20)},(_,i)=>i+21);
  p.dailyTargets=p.dailyTargets||{};p.hiddenThDays=p.hiddenThDays||[];
  const hidden=new Set(p.hiddenThDays.map(Number)),visibleDays=days.filter(d=>!hidden.has(d)),canonical=canonicalPetugas();
- let migratedLegacyDailyTarget=false;
  const paidInfo=r=>{const m=String(r.keterangan||'').trim().toUpperCase().match(/^(\d{1,2})\s+([A-Z]+)/);if(!m)return null;const d=Number(m[1]);return months.indexOf(m[2])===mm-1&&d>=21&&d<=last?d:null};
  const groups=new Map(),nonBillerRows=[];
  p.rows.forEach(r=>{
@@ -631,15 +691,7 @@ function renderTh(){
   let cumulative=0,dayCells='';
   days.forEach((d,di)=>{
    const remainingBefore=Math.max(0,target-cumulative),calculated=hitungTargetHarian(remainingBefore,d,last);
-   const dailyKey=key+'|'+d,storedTarget=p.dailyTargets[dailyKey];
-   // Migrasi nilai otomatis versi lama yang memakai pembagi eksklusif (akhir bulan - tanggal).
-   // Contoh 28 Des: 45 / 3 = 15 adalah nilai lama; rumus benar 45 / 4 = 11.
-   const legacyDivisor=Math.max(1,last-Number(d));
-   const legacyAuto=Math.floor((Math.max(0,remainingBefore)/legacyDivisor)+0.5);
-   if(storedTarget!==undefined && Number(storedTarget)===legacyAuto && legacyAuto!==calculated){
-    delete p.dailyTargets[dailyKey];migratedLegacyDailyTarget=true;
-   }
-   const dayTarget=Number(p.dailyTargets[dailyKey]??calculated),x=byDay[d];cumulative+=x.paid;
+   const dailyKey=key+'|'+d,dayTarget=Number(p.dailyTargets[dailyKey]??calculated),x=byDay[d];cumulative+=x.paid;
    totals.day[d].target+=dayTarget;totals.day[d].paid+=x.paid;totals.day[d].rupiah+=x.rupiah;
    if(!hidden.has(d)){const status=x.paid>=dayTarget?'TARGET':'KURANG',cl=di%2?'day-b':'day-a';dayCells+=`<td class="${cl} day-start"><input class="daily-target" type="number" min="0" step="1" value="${dayTarget}" data-daily-key="${esc(dailyKey)}" data-petugas="${esc(key)}" data-day="${d}"></td><td class="${cl}">${drill(x.paid,g.kode,`${d} ${months[mm-1]}`,!!g.isNonBiller)}</td><td class="${cl}">${drill(x.rupiah,g.kode,`${d} ${months[mm-1]}`,!!g.isNonBiller)}</td><td class="${cl} day-end ${status==='TARGET'?'th-ok':'th-low'}"><span class="${status==='TARGET'?'th-ok':'th-low'}">${status}</span></td>`}
   });
@@ -657,7 +709,6 @@ function renderTh(){
   ['procSearch','procPetugas','procRbm','procCek','procKet','procPaidDate'].forEach(id=>{const el=$(id);if(el)el.value=''});
   $('procPaidDate').style.display='none';excelFilterState.proses={};selectedPaid=[];procPage=0;showPage('proses');renderProcess();
  }));
- if(migratedLegacyDailyTarget) save();
  box.querySelectorAll('[data-daily-key]').forEach(inp=>inp.addEventListener('change',async e=>{const k=e.target.dataset.dailyKey,v=Number(e.target.value);if(!Number.isFinite(v)||v<0){alert('Target harian harus berupa angka 0 atau lebih.');renderTh();return}p.dailyTargets[k]=Math.floor(v);await save();renderTh()}));
  box.querySelectorAll('[data-th-day]').forEach(inp=>inp.addEventListener('change',async e=>{const d=Number(e.target.dataset.thDay);if(e.target.checked)p.hiddenThDays=p.hiddenThDays.filter(x=>Number(x)!==d);else if(!p.hiddenThDays.includes(d))p.hiddenThDays.push(d);await save();renderTh()}));
  $('thShowAll').onclick=async()=>{p.hiddenThDays=[];await save();renderTh()};
@@ -882,13 +933,12 @@ function openRaportDetail(code){let {keys,result}=raportData(),x=result.find(a=>
 $('rapBack').onclick=()=>$('rapDetail').classList.add('hidden');['rapStart','rapEnd','rapPetugas','rapHari','rapKogol','rapDaya'].forEach(id=>$(id).addEventListener('change',()=>{renderRaport();$('rapDetail').classList.add('hidden')}));
 
 
-// Target harian: sisa tagihan dibagi jumlah hari yang masih tersedia,
-// termasuk tanggal berjalan. Contoh Desember: tanggal 28 s.d. 31 = 4 hari.
+// Target harian: sisa target dibagi sisa hari setelah tanggal berjalan.
+ // Contoh tanggal 21: Desember (31-21)=10 hari, November (30-21)=9 hari.
 function hitungTargetHarian(sisaTarget,tanggalBerjalan,tanggalTerakhir){
- const sisaHari=Math.max(1,Number(tanggalTerakhir)-Number(tanggalBerjalan)+1);
- const sisa=Math.max(0,Number(sisaTarget)||0);
- // Pembulatan normal: desimal 0,1–0,4 turun; 0,5–0,9 naik.
- return Math.floor((sisa/sisaHari)+0.5);
+ // Hari berjalan ikut dihitung: tanggal 28 pada bulan 31 hari = 28,29,30,31 (4 hari).
+ const pembagi=Math.max(1,Number(tanggalTerakhir)-Number(tanggalBerjalan)+1);
+ return Math.round(Math.max(0,Number(sisaTarget)||0)/pembagi);
 }
 
 // ===== PROGRES: TARGET HARIAN =====
