@@ -559,7 +559,24 @@ $('cancelCorrection').onclick=()=>$('correctModal').classList.remove('show');
 $('saveCorrection').onclick=async()=>{const d=$('correctDate').value;if(!d)return alert('Pilih tanggal pelunasan yang benar.');const dt=new Date(d+'T12:00:00'),months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'],label=dt.getDate()+' '+months[dt.getMonth()];if(!confirm(`Ubah tanggal pelunasan ${selectedPaid.length} pelanggan menjadi ${label}?`))return;const p=periodData();let changed=0;selectedPaid.forEach(id=>{const r=p.rows.find(x=>x.idpel===id);if(r&&paidStatus(r)==='SUDAH TANGGAL LUNAS'){r.keterangan=label;r.manualBelumLunas=false;changed++}});await save();$('correctModal').classList.remove('show');selectedPaid=[];renderProcess();renderRbm();renderTh();refreshDashboard();alert(`${changed} tanggal pelunasan berhasil dikoreksi.`)};
 $('revertUnpaid').onclick=async()=>{const checked=[...document.querySelectorAll('.rowpick:checked')].map(x=>x.value);const visibleIds=new Set(filteredRows().map(r=>r.idpel));const pool=[...new Set([...selectedPaid,...checked])].filter(id=>visibleIds.has(id));const p=periodData();const targets=pool.map(id=>p.rows.find(r=>r.idpel===id)).filter(r=>r&&paidStatus(r)!=='BELUM LUNAS');if(!targets.length)return alert('Pilih pelanggan yang berstatus LUNAS atau SUDAH TANGGAL LUNAS terlebih dahulu.');if(!confirm(`Kembalikan ${targets.length} pelanggan terpilih menjadi BELUM LUNAS? Tanggal pelunasan yang tersimpan akan dihapus.`))return;targets.forEach(r=>{r.keterangan='BELUM LUNAS';r.manualBelumLunas=true});await save();selectedPaid=[];renderProcess();renderRbm();renderTh();refreshDashboard();alert(`${targets.length} pelanggan berhasil dikembalikan ke BELUM LUNAS.`)};
 $('cancelPaid').onclick=()=>$('paidModal').classList.remove('show');$('savePaid').onclick=async()=>{let d=$('paidDate').value;if(!d)return alert('Pilih tanggal pelunasan.');let dt=new Date(d+'T12:00:00'),months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'],label=dt.getDate()+' '+months[dt.getMonth()],p=periodData();selectedPaid.forEach(id=>{let r=p.rows.find(x=>x.idpel===id);if(r){r.keterangan=label;r.manualBelumLunas=false}});const count=selectedPaid.length;await save();$('paidModal').classList.remove('show');renderProcess();renderRbm();renderTh();refreshDashboard();alert(`${count} pelanggan ditandai ${label}.`)};
-async function handleCros(ids,source){let p=periodData(),uniq=[...new Set(ids.map(idnorm).filter(Boolean))];if(!uniq.length)throw Error('Tidak ditemukan IDPEL valid.');let set=new Set(uniq),found=0,matchedIds=[];p.rows.forEach(r=>{r.cek=set.has(r.idpel)?'ADA':'TIDAK';if(r.cek==='ADA'){found++;matchedIds.push(idnorm(r.idpel))}});p.cros=uniq;p.history.unshift({id:'cros_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date:new Date().toLocaleString('id-ID'),source,count:uniq.length,found,ids:uniq,matchedIds});await save();renderCros();renderProcess();renderRbm();renderTh();refreshDashboard();return{count:uniq.length,found}}
+async function handleCros(ids,source){
+ let p=periodData(),uniq=[...new Set(ids.map(idnorm).filter(Boolean))];
+ if(!uniq.length)throw Error('Tidak ditemukan IDPEL valid.');
+ const set=new Set(uniq);let found=0,matchedIds=[];
+ p.rows.forEach(r=>{
+  const id=idnorm(r.idpel),isFound=set.has(id);
+  // CROS terbaru menjadi acuan status belum/lunas. Lepaskan override manual
+  // agar BELUM LUNAS yang tidak lagi ditemukan dapat berubah menjadi LUNAS.
+  // Jangan sentuh keterangan bertanggal: tanggal pelunasan harus tetap utuh.
+  r.cek=isFound?'ADA':'TIDAK';
+  r.manualBelumLunas=false;
+  if(isFound){found++;matchedIds.push(id);}
+ });
+ p.cros=uniq;
+ p.history.unshift({id:'cros_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),date:new Date().toLocaleString('id-ID'),source,count:uniq.length,found,ids:uniq,matchedIds});
+ await save();renderCros();renderProcess();renderRbm();renderTh();refreshDashboard();
+ return{count:uniq.length,found};
+}
 function normalizeCrosDate(value){
  const months=['JAN','PEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOP','DES'];
  if(value===null||value===undefined||value==='')return '';
